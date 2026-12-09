@@ -1,5 +1,6 @@
 import { businessPlanFromEnv } from "../../business-plan.mjs";
 import { renderEmail } from "../../email-template.mjs";
+import { mailboxFromEnv, senderAddresses } from "../../mailbox.mjs";
 import {
   mailerFromEnv,
   unsubscribeHeaders,
@@ -15,6 +16,7 @@ import { isSignedIn } from "./session";
 type Store = NonNullable<ReturnType<typeof waitlistFromEnv>>;
 type Mailer = NonNullable<ReturnType<typeof mailerFromEnv>>;
 type Plan = NonNullable<ReturnType<typeof businessPlanFromEnv>>;
+type Mailbox = NonNullable<ReturnType<typeof mailboxFromEnv>>;
 
 export function json(status: number, body: object) {
   return Response.json(body, {
@@ -45,6 +47,20 @@ export async function authorizePlan(
   return denied ? { denied } : { plan: businessPlanFromEnv()! };
 }
 
+/** Like authorize, for the inbox's routes. */
+export async function authorizeMail(
+  request: Request,
+): Promise<{ mailbox: Mailbox; denied?: never } | { denied: Response; mailbox?: never }> {
+  const { denied } = await authorize(request);
+  return denied ? { denied } : { mailbox: mailboxFromEnv()! };
+}
+
+/** The addresses the inbox can send from (MAIL_ADDRESSES), the first being
+    the default. */
+export function senders() {
+  return senderAddresses(process.env, { name: site.name, address: site.email });
+}
+
 export function postalAddress() {
   return process.env.MAIL_POSTAL_ADDRESS?.trim() ?? "";
 }
@@ -55,9 +71,11 @@ export function setupStatus() {
   return {
     storage: Boolean(waitlistFromEnv()),
     email: Boolean(mailer),
-    from: mailer?.from ?? process.env.MAIL_FROM ?? "Syno <noreply@synoring.ai>",
+    from: mailer?.from ?? process.env.MAIL_FROM ?? "Syno <noreply@synolabs.org>",
     replyTo: mailer?.replyTo ?? process.env.MAIL_REPLY_TO ?? site.email,
     postalAddress: postalAddress(),
+    inbound: Boolean(process.env.MAIL_INBOUND_SECRET),
+    senders: senders(),
   };
 }
 

@@ -31,8 +31,9 @@ images, breadcrumbs), the homepage structured data, `robots.txt`,
 `sitemap.xml`, and the web app manifest. It also checks circle recognition,
 input normalization, the demo's scene controls, and the waitlist store
 (validation, merging repeat signups, rate limiting, unsubscribes, drafts,
-campaign queues, and the CSV export), email rendering, and signed
-unsubscribe links.
+campaign queues, and the CSV export), email rendering, signed
+unsubscribe links, and the inbox (parsing, threading, folders, attachment
+parts, reply recipients, and quoting).
 
 ## Search and sharing
 
@@ -92,15 +93,16 @@ Setup:
    `KV_REST_API_TOKEN`, or `STORAGE_KV_REST_API_URL`/`_TOKEN` with the
    default `STORAGE` prefix (`UPSTASH_REDIS_REST_URL`/`_TOKEN` also work).
 2. Cloudflare → Compute → Email Service → Email Sending → Onboard Domain →
-   `synoring.ai`. It adds the SPF, DKIM, DMARC, and bounce records. Sending
-   needs the Workers Paid plan. Create an API token with the Email Sending:
-   Edit permission.
+   `synolabs.org` (done). It adds the SPF, DKIM, DMARC, and bounce records.
+   All mail is sent from `synolabs.org`; `synoring.ai` isn't onboarded for
+   sending. Sending needs the Workers Paid plan. Create an API token with
+   the Email Sending: Edit permission.
 3. Vercel → Settings → Environment Variables:
    - `WAITLIST_ADMIN_PASSWORD`: the dashboard password.
    - `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_EMAIL_TOKEN`.
    - `MAIL_POSTAL_ADDRESS`: shown in every email footer; US law (CAN-SPAM)
      requires it, and campaigns stay disabled until it is set.
-   - Optional: `MAIL_FROM` (default `Syno <noreply@synoring.ai>`) and
+   - Optional: `MAIL_FROM` (default `Syno <noreply@synolabs.org>`) and
      `MAIL_REPLY_TO` (default `contact@synolabs.org`).
 4. Redeploy.
 
@@ -110,6 +112,61 @@ the real list. Signups are limited to 10 an hour per connection, and sign-in
 attempts likewise. Without storage, production returns 503 and the form
 offers the contact email; `npm run dev` accepts signups and only logs them.
 Without email settings, signups still work and no email is sent.
+
+## Inbox
+
+The Inbox tab in `/marketing` reads and answers mail sent to
+`@synolabs.org`, threaded into conversations: Inbox, Sent, and Archived,
+search, reply and reply all with the last message quoted, new emails,
+attachments both ways, and an unread count on the tab.
+
+- Receiving: Cloudflare Email Routing hands each message to the Email
+  Worker in `mail-worker/worker.js`, which posts the raw message to
+  `/api/mail/inbound` with `MAIL_INBOUND_SECRET`. Messages over 3 MB arrive
+  in parts. If the site doesn't answer, the worker defers the message and
+  the sending server retries, so nothing is lost while a deploy is down.
+  With `FORWARD_TO` set, the worker also forwards a copy, and that copy is
+  enough to accept a message the site couldn't take.
+- Threading: a message joins the conversation it names in `In-Reply-To` or
+  `References`. Cloudflare sets the Message-ID of what we send, so a reply
+  to our own first message is matched on its subject and sender instead.
+- Sending: replies carry `In-Reply-To` and `References`, so they thread in
+  the other person's mail app too. They go out without the marketing
+  layout or an unsubscribe link, from one of the addresses in
+  `MAIL_ADDRESSES`, the one the message was sent to by default.
+- Reading: HTML shows in a frame without scripts or forms. Remote images
+  wait for "Show images", so senders can't track opens, and quoted earlier
+  messages fold away. Messages that fail Cloudflare's DMARC check are
+  marked "Sender not verified".
+- Storage: the same Upstash database, under `mail:*` keys
+  (`preview:mail:*` and `development:mail:*` elsewhere). Attachments are
+  kept in 2 MB base64 parts, up to 20 MB per message. Larger ones are
+  listed but not kept, so set `FORWARD_TO` if you need them. Outgoing
+  attachments go inside the request and can add up to 3 MB.
+
+Setup:
+
+1. Vercel → Settings → Environment Variables:
+   - `MAIL_INBOUND_SECRET`: a long random string, such as the output of
+     `openssl rand -base64 32`.
+   - `MAIL_ADDRESSES`: the addresses you send from, comma separated, for
+     example `Syno <contact@synolabs.org>, Kevin <kevin@synolabs.org>`.
+     Without it, the inbox sends from `contact@synolabs.org`.
+   - Sending also needs `CLOUDFLARE_ACCOUNT_ID` and
+     `CLOUDFLARE_EMAIL_TOKEN`, as above.
+2. Redeploy.
+3. Cloudflare → Workers & Pages → Create → Start with Hello World, name it
+   `syno-mail-inbound`, then Edit code, paste `mail-worker/worker.js`, and
+   Deploy. Or run `npx wrangler deploy` in `mail-worker/`.
+4. The worker → Settings → Variables and Secrets: add `INBOUND_SECRET`
+   (Secret) with the same value as `MAIL_INBOUND_SECRET`. Optional:
+   `FORWARD_TO` (Text), a verified destination address.
+5. synolabs.org → Email → Email Routing → Routing rules: set the
+   catch-all, or a rule per address, to "Send to a Worker" →
+   `syno-mail-inbound`. Check that rules which forward to a personal inbox
+   now go through the worker instead, with that inbox as `FORWARD_TO`.
+6. Send a test message to `contact@synolabs.org`. It should appear in the
+   Inbox within a minute. Otherwise check the worker's logs (Observability).
 
 ## Business plan
 

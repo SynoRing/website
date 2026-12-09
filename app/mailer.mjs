@@ -2,7 +2,7 @@
    unsubscribe links every message carries. Server only. */
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-/** "Syno <noreply@synoring.ai>" → { address, name } */
+/** "Syno <noreply@synolabs.org>" → { address, name } */
 export function parseAddress(value) {
   const match = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(value);
   return match
@@ -22,8 +22,14 @@ export function createMailer({
   return {
     from,
     replyTo,
-    /** Sends one message to one recipient; resolves with its message id. */
-    async send({ to, subject, html, text, headers }) {
+    /** Sends one message; resolves with its message id. `to` and `cc` take
+        one address or a list. `from` and `replyTo` default to the
+        deployment's; pass `replyTo: null` to leave Reply-To out.
+        `attachments` are `{ filename, type, content }`, content in base64.
+        @param {{ to: string | string[], cc?: string[], from?: string, replyTo?: string | null, subject: string, html: string, text: string, headers?: Record<string, string>, attachments?: { filename: string, type: string, content: string }[] }} message */
+    async send(message) {
+      const { to, cc, subject, html, text, headers, attachments } = message;
+      const reply = "replyTo" in message ? message.replyTo : replyTo;
       const response = await send(endpoint, {
         method: "POST",
         headers: {
@@ -31,13 +37,24 @@ export function createMailer({
           "content-type": "application/json",
         },
         body: JSON.stringify({
-          to: [to],
-          from: parseAddress(from),
-          ...(replyTo ? { reply_to: replyTo } : {}),
+          to: [to].flat(),
+          ...(cc?.length ? { cc } : {}),
+          from: parseAddress(message.from || from),
+          ...(reply ? { reply_to: reply } : {}),
           subject,
           html,
           text,
           ...(headers ? { headers } : {}),
+          ...(attachments?.length
+            ? {
+                attachments: attachments.map((file) => ({
+                  content: file.content,
+                  filename: file.filename,
+                  type: file.type || "application/octet-stream",
+                  disposition: "attachment",
+                })),
+              }
+            : {}),
         }),
         cache: "no-store",
       });
@@ -63,7 +80,7 @@ export function mailerFromEnv(env = process.env) {
   return createMailer({
     accountId: env.CLOUDFLARE_ACCOUNT_ID,
     token: env.CLOUDFLARE_EMAIL_TOKEN,
-    from: env.MAIL_FROM || "Syno <noreply@synoring.ai>",
+    from: env.MAIL_FROM || "Syno <noreply@synolabs.org>",
     replyTo: env.MAIL_REPLY_TO || "contact@synolabs.org",
     apiBase: env.CLOUDFLARE_API_BASE || undefined,
   });

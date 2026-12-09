@@ -17,6 +17,10 @@ const errorText: Record<string, string> = {
   too_large: "That file is too large.",
   upload_incomplete: "The upload didn’t finish. Try again.",
   empty_plan: "Write the web version or attach a PDF first.",
+  invalid_sender: "Choose a From address listed in MAIL_ADDRESSES.",
+  invalid_recipients: "Check the To and Cc addresses (up to 50 in all).",
+  too_many_files: "Attach up to 10 files.",
+  attachments_too_large: "Attachments can add up to 3 MB. For larger files, send a link.",
 };
 
 export class ApiError extends Error {}

@@ -53,9 +53,11 @@ export function fakeUpstash() {
     HGETALL: (key) => [...(data.get(key) ?? new Map())].flat(),
     ZADD: (key, ...args) => {
       const nx = args[0] === "NX";
-      if (nx) args.shift();
-      const z = zset(key);
+      const xx = args[0] === "XX";
+      if (nx || xx) args.shift();
       const [score, member] = args;
+      if (xx && !data.get(key)?.has(member)) return 0;
+      const z = zset(key);
       if (nx && z.has(member)) return 0;
       const added = z.has(member) ? 0 : 1;
       z.set(member, Number(score));
@@ -74,6 +76,19 @@ export function fakeUpstash() {
       return s.size - before;
     },
     SCARD: (key) => data.get(key)?.size ?? 0,
+    SREM: (key, ...members) => {
+      const s = data.get(key);
+      if (!s) return 0;
+      const removed = members.filter((member) => s.delete(member)).length;
+      if (!s.size) data.delete(key);
+      return removed;
+    },
+    SMEMBERS: (key) => [...(data.get(key) ?? [])],
+    SISMEMBER: (key, member) => (data.get(key)?.has(member) ? 1 : 0),
+    ZSCORE: (key, member) => {
+      const score = data.get(key)?.get(member);
+      return score === undefined ? null : String(score);
+    },
     SPOP: (key, count) => {
       const s = data.get(key);
       if (!s) return [];

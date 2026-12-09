@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { renderEmail, starterDrafts } from "../../email-template.mjs";
 import { api, formatDate, message, type Notify } from "./api";
 import { BusinessPlanView } from "./business-plan";
+import { MailboxView } from "./mailbox";
 
 type Entry = Record<string, string>;
 type Counts = Record<"total" | "all" | "preorder" | "waitlist" | "unsubscribed", number>;
@@ -12,6 +13,8 @@ type Setup = {
   from: string;
   replyTo: string;
   postalAddress: string;
+  inbound: boolean;
+  senders: { address: string; name?: string }[];
 };
 type Draft = { id?: string; name: string; subject: string; preheader: string; body: string };
 type Campaign = {
@@ -26,9 +29,10 @@ type Campaign = {
   skipped: number;
 };
 type Audience = "all" | "preorder" | "waitlist";
-type Tab = "audience" | "compose" | "campaigns" | "plan";
+type Tab = "inbox" | "audience" | "compose" | "campaigns" | "plan";
 
 const tabNames: Record<Tab, string> = {
+  inbox: "Inbox",
   audience: "Mailing list",
   compose: "Compose",
   campaigns: "Campaigns",
@@ -47,7 +51,8 @@ const languageNames: Record<string, string> = { en: "English", zh: "Chinese" };
 const emptyDraft: Draft = { name: "", subject: "", preheader: "", body: "" };
 
 export function Dashboard({ setup }: { setup: Setup }) {
-  const [tab, setTab] = useState<Tab>("audience");
+  const [tab, setTab] = useState<Tab>("inbox");
+  const [unread, setUnread] = useState(0);
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [counts, setCounts] = useState<Counts | null>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
@@ -142,6 +147,11 @@ export function Dashboard({ setup }: { setup: Setup }) {
               onClick={() => setTab(name)}
             >
               {tabNames[name]}
+              {name === "inbox" && unread > 0 && (
+                <span className="mk-badge" aria-label={`${unread} unread`}>
+                  {unread}
+                </span>
+              )}
             </button>
           ))}
         </nav>
@@ -151,7 +161,7 @@ export function Dashboard({ setup }: { setup: Setup }) {
       </header>
 
       <main className="mk-main">
-        {missing.length > 0 && tab !== "plan" && (
+        {missing.length > 0 && tab !== "plan" && tab !== "inbox" && (
           <p className="mk-banner">Still to set up: {missing.join(", ")}.</p>
         )}
         {notice && (
@@ -162,6 +172,14 @@ export function Dashboard({ setup }: { setup: Setup }) {
             </button>
           </p>
         )}
+        <div hidden={tab !== "inbox"}>
+          <MailboxView
+            setup={setup}
+            active={tab === "inbox"}
+            onNotice={setNotice}
+            onUnread={setUnread}
+          />
+        </div>
         {tab === "audience" && (
           <AudienceView
             entries={entries}
