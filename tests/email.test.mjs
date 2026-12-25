@@ -24,8 +24,8 @@ test("styles plain tags and leaves styled ones alone", () => {
   );
   assert.match(html, /<h1 style="[^"]*font-size:30px/);
   assert.match(html, /<p style="[^"]*line-height:1\.6/);
-  assert.match(html, /<a class="button" href="\/store" style="[^"]*background:#273a2f/);
-  assert.match(html, /<a href="\/x" style="color:#4b6a3c;/);
+  assert.match(html, /<a class="button" href="\/store" style="[^"]*background:#111214/);
+  assert.match(html, /<a href="\/x" style="color:#52606c;/);
   assert.match(html, /<p style="color:red">Own<\/p>/);
   assert.match(html, /<img src="a\.jpg" style="[^"]*max-width:100%[^"]*" \/>/);
   assert.match(html, /<hr style="[^"]*border-top/);

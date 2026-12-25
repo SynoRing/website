@@ -1,5 +1,3 @@
-import { ringRenders, type MediaImage } from "../product-visual";
-
 export const finishes = [
   {
     id: "space-gray",
@@ -25,4 +23,3 @@ export const finishes = [
 export type Finish = (typeof finishes)[number]["id"];
 export const preorderPrice = 99;
 export const regularPrice = 129;
-export const storeRenders: Record<Finish, MediaImage | null> = ringRenders;

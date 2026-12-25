@@ -586,7 +586,7 @@ function MailFrame({ mail, images, quotes }: { mail: Mail; images: boolean; quot
     return `<!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${origin} data:${remote}; style-src 'unsafe-inline'${remote}; font-src data:${remote}">
 <meta name="referrer" content="no-referrer"><base target="_blank">
-<style>html,body{margin:0;padding:0}body{font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#1e2420;overflow-wrap:anywhere}img{max-width:100%;height:auto}${quotes ? "" : `${quoteSelectors}{display:none!important}`}</style>
+<style>html,body{margin:0;padding:0}body{font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#111214;overflow-wrap:anywhere}img{max-width:100%;height:auto}${quotes ? "" : `${quoteSelectors}{display:none!important}`}</style>
 </head><body>${html}</body></html>`;
   }, [mail, images, quotes]);
 

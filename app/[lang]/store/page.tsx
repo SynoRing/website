@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { siteCopy } from "../../copy/site";
 import { storeCopy } from "../../copy/store";
-import { localePath, pageLang, type PageProps } from "../../i18n";
+import { pageLang, type PageProps } from "../../i18n";
+import { Teardown } from "../../home/teardown";
 import { pageMetadata } from "../../site";
-import { PageShell } from "../../site-components";
+import { Columns, Note, PageShell, SectionHead } from "../../site-components";
 import { PurchasePanel } from "../../store/purchase-panel";
 import { product } from "../../structured-data";
 
@@ -32,10 +33,6 @@ export default async function StorePage({ params }: PageProps) {
   const specs = copy.specifications;
   return (
     <PageShell lang={lang} active="/store" structuredData={[product(lang)]}>
-      <section className="store-heading content-width">
-        <span className="eyebrow">{copy.eyebrow}</span>
-        <p>{copy.tagline}</p>
-      </section>
       <PurchasePanel
         lang={lang}
         copy={{
@@ -48,18 +45,29 @@ export default async function StorePage({ params }: PageProps) {
           waitlist: shared.waitlist,
         }}
       />
+      <section className="section content-width" aria-labelledby="steps-title">
+        <SectionHead id="steps-title" title={copy.steps.title}>
+          {copy.steps.text}
+        </SectionHead>
+        <Columns items={copy.steps.items} />
+      </section>
+      <section id="inside" aria-labelledby="inside-title">
+        <Teardown layers={copy.inside.layers} alt={copy.inside.alt}>
+          <h2 id="inside-title">{copy.inside.title}</h2>
+          <p>
+            {copy.inside.text}
+            <Note lang={lang} number={3} />
+          </p>
+        </Teardown>
+      </section>
       <section
-        className="technical-specifications content-width"
+        className="section content-width"
         id="specifications"
         aria-labelledby="specifications-title"
       >
-        <div className="specification-heading">
-          <div>
-            <span className="eyebrow">{specs.eyebrow}</span>
-            <h2 id="specifications-title">{specs.title}</h2>
-          </div>
-          <p>{specs.text}</p>
-        </div>
+        <SectionHead id="specifications-title" title={specs.title}>
+          {specs.text}
+        </SectionHead>
         <figure className="dimension-drawing">
           <div className="dimension-views">
             {views.map((view) => (
@@ -91,15 +99,12 @@ export default async function StorePage({ params }: PageProps) {
         <div className="specification-groups">
           {specs.groups.map((group, index) => (
             <section
-              className="specification-group"
+              className="split"
               key={group.title}
               aria-labelledby={`spec-group-${index}`}
             >
-              <h3 id={`spec-group-${index}`}>
-                <span>0{index + 1}</span>
-                {group.title}
-              </h3>
-              <dl>
+              <h3 id={`spec-group-${index}`}>{group.title}</h3>
+              <dl className="rows">
                 {group.rows.map(([label, value]) => (
                   <div key={label}>
                     <dt>{label}</dt>
@@ -115,28 +120,6 @@ export default async function StorePage({ params }: PageProps) {
               </dl>
             </section>
           ))}
-        </div>
-      </section>
-      <section className="store-questions content-width">
-        <div>
-          <h2>{copy.questions.title}</h2>
-          <p>{copy.questions.text}</p>
-        </div>
-        <div>
-          {copy.questions.items.map((item) => (
-            <article key={item.title}>
-              <h3>{item.title}</h3>
-              <p>{item.text}</p>
-            </article>
-          ))}
-          <article>
-            <h3>{copy.questions.demo.title}</h3>
-            <p>
-              {copy.questions.demo.before}
-              <a href={localePath(lang, "/demo")}>{copy.questions.demo.link}</a>
-              {copy.questions.demo.after}
-            </p>
-          </article>
         </div>
       </section>
     </PageShell>

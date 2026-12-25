@@ -1,9 +1,9 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Figtree, Geist_Mono } from "next/font/google";
 
 /* Shared by the site's root layouts. Chinese text falls back to the
    system's CJK fonts (see globals.css). */
 
-const geist = Geist({
+const figtree = Figtree({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
@@ -14,4 +14,4 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-export const fontClasses = `${geist.variable} ${geistMono.variable}`;
+export const fontClasses = `${figtree.variable} ${geistMono.variable}`;

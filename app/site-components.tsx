@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { siteCopy } from "./copy/site";
-import { fill } from "./text";
+import { Br, fill } from "./text";
 import { languageOptions, localePath, type Lang } from "./i18n";
+import { DemoVideo } from "./demo-video";
 import { ArrowIcon, GitHubIcon, PlusIcon, XIcon } from "./icons";
-import { MobileNavigation } from "./interactions";
+import { FloatingHeader, MobileNavigation } from "./interactions";
 import { LanguageOptions } from "./language-options";
 import { navigation, site, type NavigationPath } from "./site";
 import { breadcrumb, jsonLd } from "./structured-data";
@@ -24,16 +25,14 @@ export function Note({ lang, number }: { lang: Lang; number: number }) {
 export function SiteHeader({
   lang,
   active = "/",
-  home = false,
 }: {
   lang: Lang;
   active?: NavigationPath;
-  home?: boolean;
 }) {
   const copy = siteCopy[lang];
   const languageChoices = languageOptions(lang, active);
   return (
-    <header className={`nav-wrap${home ? "" : " nav-solid"}`}>
+    <FloatingHeader>
       <a className="brand" href={localePath(lang, "/")} aria-label={copy.homeLabel}>
         <img
           className="brand-wordmark"
@@ -44,7 +43,8 @@ export function SiteHeader({
         />
       </a>
       <nav className="desktop-navigation" aria-label={copy.mainNavigation}>
-        {navigation.map((href) => (
+        {/* The wordmark leads home, and the store is the button on the right. */}
+        {navigation.filter((href) => href !== "/" && href !== "/store").map((href) => (
           <a
             key={href}
             href={localePath(lang, href)}
@@ -59,10 +59,11 @@ export function SiteHeader({
           <LanguageOptions options={languageChoices} />
         </div>
         <a
-          className={`button button-small${home ? "" : " button-dark"}`}
-          href={localePath(lang, "/store#early-access")}
+          className="button button-small button-solid"
+          href={localePath(lang, "/store")}
+          aria-current={active === "/store" ? "page" : undefined}
         >
-          {copy.earlyAccess}
+          {copy.navigation["/store"]}
         </a>
         <MobileNavigation
           active={active}
@@ -71,7 +72,7 @@ export function SiteHeader({
           languages={languageChoices}
         />
       </div>
-    </header>
+    </FloatingHeader>
   );
 }
 
@@ -162,9 +163,11 @@ export function PageShell({
       <a className="skip-link" href="#main">
         {siteCopy[lang].skipLink}
       </a>
-      <div className="site-frame inner-site" id="top">
+      <div className="site-frame" id="top">
         <SiteHeader lang={lang} active={active} />
-        <main id="main">{children}</main>
+        <main className="page" id="main">
+          {children}
+        </main>
         <SiteFooter lang={lang} />
       </div>
     </>
@@ -186,16 +189,137 @@ export function ArrowLink({
   );
 }
 
-export function DevelopmentSteps({ lang }: { lang: Lang }) {
+/** Every inner page opens the same way: its heading and one paragraph,
+    over a picture where the page has one. */
+export function PageIntro({
+  title,
+  text,
+  art,
+  children,
+}: {
+  title: string;
+  text: string;
+  art?: {
+    src: string;
+    srcSet: string;
+    width: number;
+    height: number;
+    alt: string;
+    /** A photograph, edge to edge. Without it, the picture is a cut-out that
+        stands whole above the words. */
+    wide?: boolean;
+  };
+  children?: ReactNode;
+}) {
   return (
-    <ol className="development-steps">
-      {siteCopy[lang].developmentSteps.map((step, index) => (
-        <li key={step.stage} className={index === 0 ? "current" : undefined}>
-          <span>{step.stage}</span>
-          <h3>{step.title}</h3>
-          <p>{step.text}</p>
-        </li>
-      ))}
-    </ol>
+    <section className={`page-intro gutter${art ? " has-art" : ""}`}>
+      {art && (
+        <img
+          className={art.wide ? "is-wide" : undefined}
+          src={art.src}
+          srcSet={art.srcSet}
+          sizes={art.wide ? "100vw" : "(max-width: 860px) 130vw, 60vw"}
+          width={art.width}
+          height={art.height}
+          fetchPriority="high"
+          alt={art.alt}
+        />
+      )}
+      <h1>
+        <Br text={title} />
+      </h1>
+      <div>
+        <p>{text}</p>
+        {children}
+      </div>
+    </section>
   );
 }
+
+/** Every section opens the same way: a heading and at most one paragraph. */
+export function SectionHead({
+  id,
+  title,
+  children,
+}: {
+  id?: string;
+  title: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="section-head">
+      <h2 id={id}>
+        <Br text={title} />
+      </h2>
+      {children && <p>{children}</p>}
+    </div>
+  );
+}
+
+/** Short points side by side: a title and a sentence each. */
+export function Columns({
+  items,
+}: {
+  items: readonly { title: string; text: string; stage?: string }[];
+}) {
+  return (
+    <ul className="columns">
+      {items.map((item) => (
+        <li key={item.title}>
+          {item.stage && <span>{item.stage}</span>}
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The four gestures and how to make them in the browser. */
+export function GestureList({
+  items,
+}: {
+  items: readonly { id: string; name: string; text: string }[];
+}) {
+  return (
+    <ul className="gesture-row">
+      {items.map((gesture) => (
+        <li key={gesture.id}>
+          <h3>{gesture.name}</h3>
+          <p>{gesture.text}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Screen recordings from the glasses, side by side. Playback starts where
+    something is already on the display. */
+export function Recordings({
+  videos,
+}: {
+  videos: readonly { title: string; text: string }[];
+}) {
+  return (
+    <div className="recordings-pair">
+      {recordings.map(({ file, start }, index) => (
+        <figure key={file}>
+          <DemoVideo
+            src={`/videos/${file}.mp4`}
+            poster={`/videos/${file}.webp`}
+            start={start}
+            label={videos[index].title}
+          />
+          <figcaption>
+            <h3>{videos[index].title}</h3>
+            <p>{videos[index].text}</p>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+const recordings = [
+  { file: "demo-browse", start: 15 },
+  { file: "demo-assistant", start: 16 },
+];

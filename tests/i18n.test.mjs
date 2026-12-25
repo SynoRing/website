@@ -21,9 +21,8 @@ test("serves every page in Chinese under /zh with its own links", async () => {
     // Navigation stays in Chinese.
     for (const target of ["/demo", "/developers", "/store", "/about"])
       assert.ok(html.includes(`href="/zh${target}"`), `${page} links to /zh${target}`);
-    assert.ok(html.includes(`href="/zh/store#early-access"`));
-    assert.match(html, />抢先体验</);
-    assert.doesNotMatch(html, />Get early access</);
+    assert.match(html, />预订<\/a>/);
+    assert.doesNotMatch(html, />Pre-order<\/a>/);
     // "中文 / EN": Chinese is current, EN leads to the same page in English.
     assert.ok(
       html.includes(
@@ -54,12 +53,14 @@ test("translates the page copy, forms, and product data", async () => {
     read("zh/store.html"),
     read("zh/demo.html"),
   ]);
-  assert.match(home, /你的世界，尽在指尖。/);
+  assert.match(home, /操控你的智能眼镜。/);
   assert.match(home, />加入候补名单<\/button>/);
   assert.match(home, /placeholder="邮箱地址"/);
   assert.match(home, /"inLanguage":"zh-CN"/);
   assert.match(home, /"url":"https:\/\/www\.synoring\.ai\/zh\/store"/);
-  assert.match(store, /技术规格。/);
+  assert.match(store, /技术规格/);
+  assert.match(store, /最长 15 小时/);
+  assert.match(store, /最长 2 小时/);
   assert.match(store, /氧化锆陶瓷外壳/);
   assert.match(store, /深空灰/);
   assert.match(store, /class="spec-pending">待公布</);

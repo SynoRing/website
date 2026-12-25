@@ -12,21 +12,21 @@ const fontStack =
   "Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
 
 const tagStyles = {
-  h1: "margin:0 0 16px;font-size:30px;line-height:1.15;font-weight:500;letter-spacing:-0.02em;color:#1e2420;",
-  h2: "margin:28px 0 12px;font-size:21px;line-height:1.3;font-weight:500;letter-spacing:-0.01em;color:#1e2420;",
-  h3: "margin:24px 0 8px;font-size:17px;line-height:1.35;font-weight:500;color:#1e2420;",
-  p: "margin:0 0 16px;font-size:16px;line-height:1.6;color:#4f5952;",
-  ul: "margin:0 0 16px;padding-left:22px;color:#4f5952;",
-  ol: "margin:0 0 16px;padding-left:22px;color:#4f5952;",
+  h1: "margin:0 0 16px;font-size:30px;line-height:1.15;font-weight:500;letter-spacing:-0.02em;color:#111214;",
+  h2: "margin:28px 0 12px;font-size:21px;line-height:1.3;font-weight:500;letter-spacing:-0.01em;color:#111214;",
+  h3: "margin:24px 0 8px;font-size:17px;line-height:1.35;font-weight:500;color:#111214;",
+  p: "margin:0 0 16px;font-size:16px;line-height:1.6;color:#4a4d52;",
+  ul: "margin:0 0 16px;padding-left:22px;color:#4a4d52;",
+  ol: "margin:0 0 16px;padding-left:22px;color:#4a4d52;",
   li: "margin:0 0 6px;font-size:16px;line-height:1.6;",
-  a: "color:#4b6a3c;text-decoration:underline;",
+  a: "color:#52606c;text-decoration:underline;",
   img: "display:block;max-width:100%;height:auto;margin:8px 0 20px;border:0;border-radius:12px;",
-  hr: "margin:28px 0;border:0;border-top:1px solid #e4e8e1;",
+  hr: "margin:28px 0;border:0;border-top:1px solid #e5e7e9;",
   blockquote:
-    "margin:0 0 16px;padding:2px 0 2px 16px;border-left:3px solid #d2d9ce;color:#4f5952;",
+    "margin:0 0 16px;padding:2px 0 2px 16px;border-left:3px solid #d0d3d7;color:#4a4d52;",
 };
 const buttonStyle =
-  "display:inline-block;padding:15px 28px;border-radius:999px;background:#273a2f;color:#ffffff;font-size:15px;font-weight:500;line-height:1;text-decoration:none;";
+  "display:inline-block;padding:15px 28px;border-radius:999px;background:#111214;color:#ffffff;font-size:15px;font-weight:500;line-height:1;text-decoration:none;";
 
 export function escapeHtml(value) {
   return String(value)
@@ -114,7 +114,7 @@ export function renderEmail({
     organization = "Syno Labs LLC",
   } = footer;
   const company = [organization, postalAddress].filter(Boolean).join(" · ");
-  const footerStyle = "color:#6b756d;text-decoration:underline;";
+  const footerStyle = "color:#6c7076;text-decoration:underline;";
 
   const html = `<!doctype html>
 <html lang="en">
@@ -126,25 +126,25 @@ export function renderEmail({
 <title>${escapeHtml(subject)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  body { margin: 0; padding: 0; background: #f1f3ee; }
+  body { margin: 0; padding: 0; background: #f4f5f6; }
   @media (max-width: 600px) {
     .email-outer { padding: 20px 10px !important; }
     .email-card { padding: 30px 22px 26px !important; }
   }
 </style>
 </head>
-<body style="margin:0;padding:0;background:#f1f3ee;">
+<body style="margin:0;padding:0;background:#f4f5f6;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${escapeHtml(preheader)}${"&#847;&zwnj;&nbsp;".repeat(30)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f1f3ee;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f5f6;">
 <tr><td align="center" class="email-outer" style="padding:40px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
 <tr><td style="padding:0 6px 22px;">
 <a href="${siteUrl}" style="text-decoration:none;"><img src="${siteUrl}/email/wordmark.png" width="101" height="40" alt="Syno" style="display:block;width:101px;height:40px;border:0;"></a>
 </td></tr>
-<tr><td class="email-card" style="padding:40px 40px 34px;background:#ffffff;border-radius:20px;font-family:${fontStack};color:#4f5952;">
+<tr><td class="email-card" style="padding:40px 40px 34px;background:#ffffff;border-radius:20px;font-family:${fontStack};color:#4a4d52;">
 ${content}
 </td></tr>
-<tr><td style="padding:22px 6px 0;font-family:${fontStack};font-size:12px;line-height:1.7;color:#8a948b;">
+<tr><td style="padding:22px 6px 0;font-family:${fontStack};font-size:12px;line-height:1.7;color:#7b7f85;">
 ${escapeHtml(reason)}<br>
 ${unsubscribeUrl ? `<a href="${escapeHtml(unsubscribeUrl)}" style="${footerStyle}">Unsubscribe</a> · ` : ""}<a href="${siteUrl}" style="${footerStyle}">synoring.ai</a><br>
 ${escapeHtml(company)}
@@ -227,13 +227,13 @@ ${productImage}
 export function confirmationEmail(kind, details = {}) {
   if (kind === "preorder") {
     const row = (label, value, strong = false) =>
-      `<tr><td style="padding:10px 0;border-bottom:1px solid #e4e8e1;font-size:15px;color:#6b756d;">${label}</td><td align="right" style="padding:10px 0;border-bottom:1px solid #e4e8e1;font-size:15px;color:${strong ? "#1e2420" : "#4f5952"};">${value}</td></tr>`;
+      `<tr><td style="padding:10px 0;border-bottom:1px solid #e5e7e9;font-size:15px;color:#6c7076;">${label}</td><td align="right" style="padding:10px 0;border-bottom:1px solid #e5e7e9;font-size:15px;color:${strong ? "#111214" : "#4a4d52"};">${value}</td></tr>`;
     return {
       subject: "You’re on the Syno Ring R1 waitlist",
       preheader: "We’ll be in touch to confirm your size and next steps.",
       body: `<h1>You’re on the waitlist.</h1>
 <p>Thanks for your interest in Syno Ring R1. Here is the selection you joined with:</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 24px;border-top:1px solid #e4e8e1;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 24px;border-top:1px solid #e5e7e9;">
 ${row("Product", "Syno Ring R1")}
 ${row("Finish", "{{finish}}")}
 ${row("Quantity", "{{quantity}}")}

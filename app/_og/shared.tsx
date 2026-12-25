@@ -1,112 +1,73 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { ImageResponse } from "next/og";
 
-/* Shared pieces for the build-time Open Graph images (1200 × 630). The
-   renderer's default font is Geist, which matches the site. Source PNGs live
-   in assets/og because the renderer does not read WebP. */
+/* The build-time Open Graph images (1200 × 630). Each one is a picture from
+   the site with the page's headline over its dark side. The pictures and the
+   font live in assets/og because the renderer reads neither WebP nor WOFF2. */
 
-export const ink = "#1e2420";
-export const muted = "#6b756d";
-export const accent = "#4b6a3c";
-export const hud = "#62f59a";
+export const size = { width: 1200, height: 630 };
 
-export async function asset(name: string) {
-  const data = await readFile(join(process.cwd(), "assets/og", name));
-  const type = name.endsWith(".jpg") ? "image/jpeg" : "image/png";
-  return `data:${type};base64,${data.toString("base64")}`;
-}
+const file = (name: string) => readFile(join(process.cwd(), "assets/og", name));
+const url = async (name: string, type: string) =>
+  `data:image/${type};base64,${(await file(name)).toString("base64")}`;
 
-export function Wordmark({ src, top = 52 }: { src: string; top?: number }) {
-  return (
-    <img
-      src={src}
-      width={126}
-      height={50}
-      style={{ position: "absolute", left: 64, top }}
-    />
-  );
-}
-
-/** Headline lines are separate blocks: the renderer has no <br>. */
-export function Lines({
-  lines,
-  size,
-  color,
-  align = "left",
+export async function sceneImage({
+  scene,
+  title,
+  text,
 }: {
-  lines: string[];
-  size: number;
-  color: string;
-  align?: "left" | "center";
+  scene: "home" | "store" | "about" | "developers" | "demo";
+  /** One entry per line: the renderer has no <br>. */
+  title: string[];
+  text: string;
 }) {
-  return (
+  const [picture, wordmark, figtree] = await Promise.all([
+    url(`scene-${scene}.jpg`, "jpeg"),
+    url("wordmark-light.png", "png"),
+    file("figtree-light.ttf"),
+  ]);
+  return new ImageResponse(
     <div
       style={{
+        position: "relative",
         display: "flex",
-        flexDirection: "column",
-        alignItems: align === "center" ? "center" : "flex-start",
-        fontSize: size,
-        lineHeight: 1.06,
-        letterSpacing: -size * 0.04,
-        color,
+        width: "100%",
+        height: "100%",
+        fontWeight: 300,
+        color: "#f2f4f6",
+        background: "#050709",
       }}
     >
-      {lines.map((line) => (
-        <div key={line} style={{ display: "flex" }}>
-          {line}
+      <img src={picture} {...size} style={{ position: "absolute", left: 0, top: 0 }} />
+      <img
+        src={wordmark}
+        width={126}
+        height={50}
+        style={{ position: "absolute", left: 60, top: 52 }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 60,
+          bottom: 56,
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        {title.map((line) => (
+          <div
+            key={line}
+            style={{ display: "flex", fontSize: 76, lineHeight: 1.04, letterSpacing: -2.6 }}
+          >
+            {line}
+          </div>
+        ))}
+        <div style={{ display: "flex", marginTop: 26, fontSize: 27, color: "#d3d8dd" }}>
+          {text}
         </div>
-      ))}
-    </div>
+      </div>
+    </div>,
+    { ...size, fonts: [{ name: "Figtree", data: figtree, weight: 300 }] },
   );
 }
-
-/** Display corner marks for a box of known size, drawn as solid bars and
-    placed with top/left only, which the renderer handles reliably. */
-export function Corners({
-  color,
-  width,
-  height,
-  size = 24,
-  weight = 2,
-}: {
-  color: string;
-  width: number;
-  height: number;
-  size?: number;
-  weight?: number;
-}) {
-  const bars = [
-    [0, 0, size, weight],
-    [0, 0, weight, size],
-    [width - size, 0, size, weight],
-    [width - weight, 0, weight, size],
-    [0, height - weight, size, weight],
-    [0, height - size, weight, size],
-    [width - size, height - weight, size, weight],
-    [width - weight, height - size, weight, size],
-  ];
-  return (
-    <>
-      {bars.map(([left, top, w, h]) => (
-        <div
-          key={`${left}-${top}-${w}`}
-          style={{
-            position: "absolute",
-            left,
-            top,
-            width: w,
-            height: h,
-            background: color,
-          }}
-        />
-      ))}
-    </>
-  );
-}
-
-export const finishSwatches = [
-  "linear-gradient(135deg, #93989d, #32373b 65%, #636b70)",
-  "linear-gradient(135deg, #ffffff, #c8cccd 60%, #f0f1ed)",
-  "linear-gradient(135deg, #f7dbcf, #bf8872 60%, #e8bda8)",
-  "linear-gradient(135deg, #ffebae, #b99445 65%, #ead18b)",
-];

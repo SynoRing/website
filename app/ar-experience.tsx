@@ -103,17 +103,6 @@ function RingCursor() {
 }
 
 /** HUD corner marks show the edge of the glasses' display. */
-function HudCorners() {
-  return (
-    <span className="hud-corners" aria-hidden="true">
-      <i />
-      <i />
-      <i />
-      <i />
-    </span>
-  );
-}
-
 export function GestureExperience({ copy }: { copy: ExperienceCopy }) {
   const [open, setOpen] = useState(false);
   const [entry, setEntry] = useState({ x: 0, y: 0, scaleX: 1, scaleY: 1 });
@@ -125,10 +114,16 @@ export function GestureExperience({ copy }: { copy: ExperienceCopy }) {
   }
   return (
     <>
-      <div ref={card} className="ar-experience-card content-width">
+      <div ref={card} className="ar-experience-card">
         <WorldScene active="music" className="ar-card-world" />
+        <img
+          className="ar-card-glasses"
+          src="/images/glasses-frame.webp"
+          width="2400"
+          height="1350"
+          alt=""
+        />
         <div className="ar-card-hud" aria-hidden="true">
-          <HudCorners />
           <div className="hud-head">
             <span className="hud-app">
               <MusicIcon />
@@ -150,15 +145,9 @@ export function GestureExperience({ copy }: { copy: ExperienceCopy }) {
         <div className="ar-card-cursor" aria-hidden="true">
           <RingCursor />
         </div>
-        <div className="ar-card-copy">
-          <h2>
-            <Br text={copy.card.title} />
-          </h2>
-          <p>{copy.card.text}</p>
-        </div>
         <button
           ref={trigger}
-          className="button ar-try-button"
+          className="button button-solid ar-try-button"
           onClick={() => {
             const rect = card.current?.getBoundingClientRect();
             if (rect)
@@ -350,9 +339,9 @@ function ARDemo({
       clearTrace();
       cursor.current?.animate(
         [
-          { filter: "drop-shadow(0 0 0px #d3edc0)" },
-          { filter: "drop-shadow(0 0 13px #d3edc0)" },
-          { filter: "drop-shadow(0 0 0px #d3edc0)" },
+          { filter: "drop-shadow(0 0 0px #dfe3e8)" },
+          { filter: "drop-shadow(0 0 13px #dfe3e8)" },
+          { filter: "drop-shadow(0 0 0px #dfe3e8)" },
         ],
         { duration: 450 },
       );
@@ -536,7 +525,6 @@ function ARDemo({
           inert={state.launcher}
           aria-hidden={state.launcher}
         >
-          <HudCorners />
           {state.scene === "music" && (
             <>
               <div className="hud-head">
@@ -761,7 +749,6 @@ function ARDemo({
         {state.launcher && (
           <div className="ar-launcher">
             <div className="hud-launcher">
-              <HudCorners />
               <span className="hud-label">{copy.launcher.title}</span>
               <div className="hud-apps">
                 {scenes.map((scene) => (

@@ -3,14 +3,14 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ProductGallery } from "./product-gallery";
 import { track } from "../analytics";
-import { RingVisual } from "../product-visual";
+import { FinishOptions } from "../finish-picker";
+import { studioShots } from "../product-visual";
 import {
-  finishes,
   preorderPrice,
   regularPrice,
-  storeRenders,
   type Finish,
 } from "./product";
+import { useFinish } from "./use-finish";
 import type { WaitlistCopy } from "../copy/site";
 import type { StoreCopy } from "../copy/store";
 import type { Lang } from "../i18n";
@@ -28,7 +28,7 @@ export type PanelCopy = Pick<StoreCopy, "panel" | "review" | "gallery"> & {
 
 export function PurchasePanel({ lang, copy }: { lang: Lang; copy: PanelCopy }) {
   const text = copy.panel;
-  const [finish, setFinish] = useState<Finish>("space-gray");
+  const [finish, chooseFinish] = useFinish();
   const [quantity, setQuantity] = useState(1);
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -37,53 +37,27 @@ export function PurchasePanel({ lang, copy }: { lang: Lang; copy: PanelCopy }) {
     requestAnimationFrame(() => trigger.current?.focus());
   }
   return (
-    <section
-      className="store-product preorder-product content-width"
-      id="early-access"
-    >
+    <section className="store-product" id="early-access">
       <ProductGallery finish={finish} copy={copy} />
-      <div className="store-product-copy preorder-copy">
-        <span className="status-pill">
-          <span />
-          {text.status}
-        </span>
+      <div className="preorder-copy">
         <h1>Syno Ring R1</h1>
-        <p className="store-subtitle">{text.subtitle}</p>
         <p>{text.text}</p>
         <div className="preorder-pricing">
           <strong>
             <span className="sr-only">{text.preorderPrice}</span>$99
-            <span>USD</span>
           </strong>
           <del>
             <span className="sr-only">{text.regularPrice}</span>$129
           </del>
-          <span className="price-saving">{text.saving}</span>
         </div>
-        <p className="price-caption">{text.priceCaption}</p>
-        <fieldset className="finish-selector">
-          <legend>
-            {text.finish} <span aria-live="polite">{copy.finishes[finish]}</span>
-          </legend>
-          <div className="finish-options">
-            {finishes.map((item) => (
-              <label key={item.id}>
-                <input
-                  type="radio"
-                  name="finish"
-                  value={item.id}
-                  checked={finish === item.id}
-                  onChange={() => setFinish(item.id)}
-                />
-                <span
-                  className="finish-swatch"
-                  style={{ background: item.swatch }}
-                />
-                <span>{copy.finishes[item.id]}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <p className="preorder-shipping">{text.shipping}</p>
+        <FinishOptions
+          name="finish"
+          legend={text.finish}
+          names={copy.finishes}
+          finish={finish}
+          choose={chooseFinish}
+        />
         <div className="purchase-quantity">
           <span id="quantity-label">{text.quantity}</span>
           <div
@@ -112,16 +86,15 @@ export function PurchasePanel({ lang, copy }: { lang: Lang; copy: PanelCopy }) {
         </div>
         <button
           ref={trigger}
-          className="button button-dark store-cta preorder-button"
+          className="button button-dark preorder-button"
           onClick={() => {
             setOpen(true);
             track("preorder_open", { finish, quantity });
           }}
         >
-          <span>{text.cta}</span>
-          <span>{text.ctaNote}</span>
+          {text.cta}
         </button>
-        <p className="dispatch-note">{text.dispatch}</p>
+        <p className="preorder-note">{text.note}</p>
       </div>
       {open &&
         createPortal(
@@ -155,7 +128,6 @@ function PreorderReview({
   const [sent, setSent] = useState(false);
   const text = copy.review;
   const name = copy.finishes[finish];
-  const render = storeRenders[finish];
   const total = preorderPrice * quantity;
   useEffect(() => {
     const element = dialog.current;
@@ -190,19 +162,19 @@ function PreorderReview({
       }}
     >
       <div className="review-heading">
-        <span className="eyebrow">{text.eyebrow}</span>
+        <h2 id="preorder-review-title">{text.title}</h2>
         <button onClick={onClose} aria-label={text.close} autoFocus>
           <CloseIcon />
         </button>
       </div>
-      <h2 id="preorder-review-title">{text.title}</h2>
       <div className="review-product">
         <div>
-          {render ? (
-            <img src={render.src} srcSet={render.srcSet} sizes="104px" alt="" />
-          ) : (
-            <RingVisual finish={finish} />
-          )}
+          <img
+            src={studioShots[finish].src}
+            srcSet={studioShots[finish].srcSet}
+            sizes="220px"
+            alt=""
+          />
         </div>
         <div>
           <h3>Syno Ring R1</h3>

@@ -449,7 +449,7 @@ export function DevicePanel({ lang, copy }: { lang: Lang; copy: DevicePanelCopy 
         </div>
         {link === "idle" || link === "connecting" ? (
           <button
-            className="button button-small"
+            className="button button-small button-outline"
             onClick={connect}
             disabled={!supported || link === "connecting"}
           >

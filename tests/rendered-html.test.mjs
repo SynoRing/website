@@ -39,20 +39,19 @@ test("renders the complete Syno campaign page", async () => {
   assert.match(html, /name="twitter:site" content="@SynoRing"/);
   assert.match(html, /rel="apple-touch-icon" href="\/apple-icon\.png"/);
   assert.doesNotMatch(html, /og\.png/);
-  assert.match(
-    html,
-    /Control your AR glasses, smart glasses, headset, phone,\s+laptop, PC, or robot without breaking the moment\./,
-  );
+  assert.match(html, /<h1 id="hero-title">The ring that controls your smart glasses\.<\/h1>/);
+  for (const [label, value] of [["typical", "15"], ["intensive", "2"]])
+    assert.match(html, new RegExp(`Battery, ${label} use</dt><dd>Up to ${value} hours`));
   assert.match(html, /WACV 2027 SEAI Workshop/);
   assert.match(
     html,
-    /class="news-bar"[^>]+href="https:\/\/wacv27seai\.synoring\.ai\/"/,
+    /class="hero-news"[^>]+href="https:\/\/wacv27seai\.synoring\.ai\/"/,
   );
   assert.match(html, /id="product-notes"/);
   assert.match(html, /href="#product-note-3"/);
-  assert.match(html, /Product imagery is a concept rendering/);
+  assert.match(html, /Product imagery is a rendering/);
   assert.match(html, /Joining the waitlist or sending a pre-order request is free/);
-  assert.match(html, /Early means early\./);
+  assert.match(html, /Syno Ring R1 is in production testing/);
   assert.match(html, /Join the waitlist for launch updates/);
   assert.match(html, /<form class="waitlist-form waitlist-inline"/);
   assert.match(

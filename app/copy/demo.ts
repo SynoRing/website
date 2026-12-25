@@ -7,16 +7,22 @@ const en = {
   description:
     "Try Syno Ring R1 in your browser: control music, reading, and navigation on a smart glasses display with a tap, a glide, or a circle. No hardware needed.",
   heading: {
-    eyebrow: "The interactive demo",
-    title: "A little movement.\nSee what happens.",
-    text: "Step into the view through smart glasses. Your cursor becomes the ring; your gestures control the display.",
-    label: "Runs in your browser · No hardware needed",
+    title: "Try it in your browser",
+    text: "Step into a view through smart glasses. Your cursor becomes the ring. No hardware needed.",
+  },
+  guide: {
+    title: "Controls",
+    text: "Prefer a keyboard? Use ↑ ↓ to glide, ← → to rotate, Enter to select, H for apps, and Esc to exit.",
+    gestures: [
+      { id: "tap", name: "Tap", text: "Click to select, or to play and pause." },
+      { id: "glide", name: "Glide", text: "Scroll, or swipe up and down on a phone." },
+      { id: "circle", name: "Circle", text: "Draw clockwise to increase, counterclockwise to decrease." },
+      { id: "hold", name: "Hold", text: "Press an open area to bring up the apps." },
+    ],
   },
   recordings: {
-    eyebrow: "SynoOS on RayNeo",
-    title: "Real apps.\nRight in your view.",
-    text: "SynoOS, our software for smart glasses, on RayNeo X3 Pro, controlled with Syno Ring R1. Tap, glide, and speak to browse the web or ask the assistant. Support for more smart glasses is in development.",
-    label: "Screen recordings · No sound",
+    title: "On real glasses",
+    text: "SynoOS, our software for smart glasses, running on RayNeo X3 Pro and controlled with Syno Ring R1. Screen recordings without sound.",
     videos: [
       {
         title: "Browse the web",
@@ -28,74 +34,9 @@ const en = {
       },
     ],
   },
-  guide: {
-    eyebrow: "How to play",
-    title: "Four gestures.\nA familiar way to interact.",
-    text: "Start with a click and a scroll. Then draw a circle with your cursor and watch the same gesture adapt to each scene.",
-    gestures: [
-      {
-        name: "Tap",
-        text: "Click to select an item or play and pause the current track.",
-        keys: "Mouse click / Touch tap",
-      },
-      {
-        name: "Glide",
-        text: "Scroll through tracks, move down a page, or choose a stop.",
-        keys: "Scroll wheel / Vertical swipe",
-      },
-      {
-        name: "Circle",
-        text: "Draw clockwise to increase; counterclockwise to decrease.",
-        keys: "Draw a circle / Rotate buttons",
-      },
-      {
-        name: "Hold",
-        text: "Press and hold an open area to bring up the app launcher.",
-        keys: "Press and hold / H key",
-      },
-    ],
-  },
-  scenes: {
-    eyebrow: "Inside the experience",
-    title: "One language. Three scenes.",
-    link: "Launch the experience",
-    tryCircle: "Try a circle",
-    items: [
-      {
-        title: "Music",
-        text: "Browse a playlist and select a track.",
-        circle: "Turn the volume up or down.",
-        note: "Visual playback",
-      },
-      {
-        title: "Reading",
-        text: "Move through an article and bookmark it.",
-        circle: "Make the text larger or smaller.",
-        note: "Adjustable type",
-      },
-      {
-        title: "Navigation",
-        text: "Explore a route and select a waypoint.",
-        circle: "Zoom the map in or out.",
-        note: "Simulated route",
-      },
-    ],
-    keyboard:
-      "Prefer a keyboard? Focus the view, then use ↑ ↓ to glide, ← → to rotate, Enter to select, H for apps, and Esc to exit.",
-  },
-  cta: {
-    eyebrow: "Make it your own",
-    title: "What would you control?",
-    text: "We are interested in how these inputs can work inside your spatial application.",
-    button: "Explore Developers",
-  },
   experience: {
     scenes: { music: "Music", reading: "Reading", navigation: "Navigation" },
-    card: {
-      title: "See through the glasses.\nControl it with the ring.",
-      text: "Music, reading, navigation. Try the gestures for yourself.",
-      button: "Try it",
-    },
+    card: { button: "Try it" },
     header: {
       detail: "/ Smart glasses demo",
       scenes: "Demo scenes",
@@ -222,95 +163,36 @@ const zh: DemoCopy = {
   description:
     "在浏览器中试用 Syno Ring R1：在智能眼镜画面上，用轻点、滑动或画圈来控制音乐、阅读和导航。无需任何硬件。",
   heading: {
-    eyebrow: "交互演示",
-    title: "动一动手指，\n看看会发生什么。",
-    text: "走进智能眼镜里的画面。你的光标就是戒指，你的手势控制着显示的内容。",
-    label: "在浏览器中运行 · 无需硬件",
+    title: "在浏览器里试试",
+    text: "走进智能眼镜里的画面，你的光标就是戒指。不需要任何硬件。",
+  },
+  guide: {
+    title: "操作方式",
+    text: "想用键盘？用 ↑ ↓ 滑动，← → 旋转，Enter 选择，H 打开应用，Esc 退出。",
+    gestures: [
+      { id: "tap", name: "轻点", text: "点击即可选择，或播放、暂停。" },
+      { id: "glide", name: "滑动", text: "滚动滚轮，或在手机上上下滑动。" },
+      { id: "circle", name: "画圈", text: "顺时针增大，逆时针减小。" },
+      { id: "hold", name: "长按", text: "在空白处按住，打开应用。" },
+    ],
   },
   recordings: {
-    eyebrow: "SynoOS on RayNeo",
-    title: "真实的应用，\n就在眼前。",
-    text: "这是我们为智能眼镜打造的 SynoOS，运行在 RayNeo X3 Pro 上，用 Syno Ring R1 操控。轻点、滑动，再开口说话，就能浏览网页、询问 AI 助手。更多智能眼镜的适配正在开发中。",
-    label: "眼镜录屏 · 无声音",
+    title: "在真实的眼镜上",
+    text: "这是我们为智能眼镜打造的软件 SynoOS，运行在 RayNeo X3 Pro 上，用 Syno Ring R1 操控。屏幕录制，无声音。",
     videos: [
       {
         title: "浏览网页",
         text: "说出想找的内容，再滑动浏览结果。",
       },
       {
-        title: "问问 AI 助手",
+        title: "询问助手",
         text: "查天气、打开应用、了解今天的新闻，开口就行。",
       },
     ],
   },
-  guide: {
-    eyebrow: "玩法",
-    title: "四种手势，\n一种熟悉的交互方式。",
-    text: "先点一下、滚一滚。再用光标画个圈，看看同一个手势如何适应不同的场景。",
-    gestures: [
-      {
-        name: "轻点",
-        text: "点击以选择项目，或播放、暂停当前曲目。",
-        keys: "鼠标点击 / 触屏轻点",
-      },
-      {
-        name: "滑动",
-        text: "滚动浏览曲目、向下翻阅页面，或选择站点。",
-        keys: "滚轮 / 上下滑动",
-      },
-      {
-        name: "画圈",
-        text: "顺时针画圈为增大，逆时针为减小。",
-        keys: "画圈 / 旋转按钮",
-      },
-      {
-        name: "长按",
-        text: "在空白处按住不放，打开应用启动器。",
-        keys: "长按 / H 键",
-      },
-    ],
-  },
-  scenes: {
-    eyebrow: "演示里有什么",
-    title: "一套手势，三个场景。",
-    link: "开始体验",
-    tryCircle: "试试画圈",
-    items: [
-      {
-        title: "音乐",
-        text: "浏览播放列表并选择曲目。",
-        circle: "调大或调小音量。",
-        note: "可视化播放",
-      },
-      {
-        title: "阅读",
-        text: "翻阅文章并添加书签。",
-        circle: "放大或缩小文字。",
-        note: "字号可调",
-      },
-      {
-        title: "导航",
-        text: "查看路线并选择途经点。",
-        circle: "放大或缩小地图。",
-        note: "模拟路线",
-      },
-    ],
-    keyboard:
-      "更习惯用键盘？先选中画面，然后用 ↑ ↓ 滑动、← → 旋转、回车选择、H 打开应用、Esc 退出。",
-  },
-  cta: {
-    eyebrow: "为你所用",
-    title: "你想用它控制什么？",
-    text: "我们很想知道，这些输入方式能如何在你的空间应用中发挥作用。",
-    button: "了解开发者计划",
-  },
   experience: {
     scenes: { music: "音乐", reading: "阅读", navigation: "导航" },
-    card: {
-      title: "透过眼镜去看，\n用戒指来操控。",
-      text: "音乐、阅读、导航。亲手试试这些手势。",
-      button: "试一试",
-    },
+    card: { button: "试一试" },
     header: {
       detail: "/ 智能眼镜演示",
       scenes: "演示场景",

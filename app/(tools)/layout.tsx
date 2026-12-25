@@ -20,12 +20,12 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: "light",
-  themeColor: "#10110f",
+  themeColor: "#0e0f11",
 };
 
 export default function ToolsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={fontClasses}>
+    <html lang="en" className={fontClasses} data-theme="light">
       <body>{children}</body>
     </html>
   );

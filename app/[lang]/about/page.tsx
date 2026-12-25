@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { aboutCopy } from "../../copy/about";
 import { siteCopy } from "../../copy/site";
-import { localePath, pageLang, type PageProps } from "../../i18n";
-import { ArrowIcon } from "../../icons";
+import { pageLang, type PageProps } from "../../i18n";
+import { productMedia } from "../../product-visual";
 import { companyUrl, pageMetadata, site } from "../../site";
-import { ArrowLink, DevelopmentSteps, PageShell } from "../../site-components";
-import { ringRenders } from "../../product-visual";
-import { Br } from "../../text";
+import { Columns, PageIntro, PageShell, SectionHead } from "../../site-components";
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const lang = await pageLang(params);
@@ -19,99 +17,47 @@ export default async function AboutPage({ params }: PageProps) {
   const copy = aboutCopy[lang];
   return (
     <PageShell lang={lang} active="/about">
-      <section className="about-hero content-width">
-        <span className="eyebrow">{copy.hero.eyebrow}</span>
-        <h1>
-          <Br text={copy.hero.title} />
-        </h1>
-        <div className="about-intro">
-          <p>
-            <Br text={copy.hero.lead} />
-          </p>
-          <div>
-            {copy.hero.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-            <ArrowLink href={companyUrl(lang)}>{copy.contact.companyLink}</ArrowLink>
-          </div>
-        </div>
+      <PageIntro
+        title={copy.hero.title}
+        text={copy.hero.text}
+        art={{ ...productMedia.lineup, alt: copy.hero.alt, wide: true }}
+      />
+      <section className="section content-width" aria-labelledby="principles-title">
+        <SectionHead id="principles-title" title={copy.principles.title}>
+          {copy.principles.text}
+        </SectionHead>
+        <Columns items={copy.principles.items} />
       </section>
-      <section className="about-statement">
-        <div className="content-width">
-          <img className="about-ring" src={ringRenders["space-gray"].src}
-            srcSet={ringRenders["space-gray"].srcSet} sizes="(max-width: 760px) 55vw, 340px"
-            width="1346" height="1372" alt={copy.statement.ringAlt} />
-          <div>
-            <span className="eyebrow">{copy.statement.eyebrow}</span>
-            <h2>
-              <Br text={copy.statement.title} />
-              <br />
-              <em>{copy.statement.emphasis}</em>
-            </h2>
-            <p>{copy.statement.text}</p>
-          </div>
-        </div>
+      <section className="section content-width" id="development" aria-labelledby="development-title">
+        <SectionHead id="development-title" title={copy.development.title}>
+          {copy.development.text}
+        </SectionHead>
+        <Columns items={siteCopy[lang].developmentSteps} />
       </section>
-      <section className="page-section content-width">
-        <div className="section-heading">
+      <section className="section split content-width" id="contact" aria-labelledby="contact-title">
+        <SectionHead id="contact-title" title={copy.contact.title}>
+          {copy.contact.text}
+        </SectionHead>
+        <dl className="rows">
           <div>
-            <span className="eyebrow">{copy.principles.eyebrow}</span>
-            <h2>{copy.principles.title}</h2>
+            <dt>{copy.contact.general}</dt>
+            <dd>
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </dd>
           </div>
-          <p>{copy.principles.text}</p>
-        </div>
-        <div className="principle-grid">
-          {copy.principles.items.map((item, index) => (
-            <article key={item.title}>
-              <span>0{index + 1}</span>
-              <h3>{item.title}</h3>
-              <p>{item.text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section className="about-development content-width" id="development">
-        <div className="section-heading">
           <div>
-            <span className="eyebrow">{copy.development.eyebrow}</span>
-            <h2>{copy.development.title}</h2>
+            <dt>{copy.contact.developers}</dt>
+            <dd>
+              <a href={siteCopy[lang].developerEmail}>{copy.contact.developersLink}</a>
+            </dd>
           </div>
-          <p>{copy.development.text}</p>
-        </div>
-        <DevelopmentSteps lang={lang} />
-      </section>
-      <section className="about-contact content-width">
-        <div>
-          <h2>
-            <Br text={copy.contact.title} />
-          </h2>
-          <p>
-            <Br text={copy.contact.text} />
-          </p>
-        </div>
-        <div className="contact-rows">
-          <a href={`mailto:${site.email}`}>
-            <span>
-              <small>{copy.contact.general}</small>
-              <strong>{site.email}</strong>
-            </span>
-            <ArrowIcon />
-          </a>
-          <a href={siteCopy[lang].developerEmail}>
-            <span>
-              <small>{copy.contact.builders}</small>
-              <strong>{copy.contact.buildersLink}</strong>
-            </span>
-            <ArrowIcon />
-          </a>
-          <a href={localePath(lang, "/demo")}>
-            <span>
-              <small>{copy.contact.demo}</small>
-              <strong>{copy.contact.demoLink}</strong>
-            </span>
-            <ArrowIcon />
-          </a>
-        </div>
+          <div>
+            <dt>{copy.contact.company}</dt>
+            <dd>
+              <a href={companyUrl(lang)}>{copy.contact.companyLink}</a>
+            </dd>
+          </div>
+        </dl>
       </section>
     </PageShell>
   );

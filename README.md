@@ -42,8 +42,9 @@ parts, reply recipients, and quoting).
   the canonical URL and hreflang links to the page in every language.
 - Share images: every route has an `opengraph-image.tsx`, rendered at build
   time to a 1200 × 630 PNG. `twitter-image.tsx` re-exports the same image.
-  Shared layout pieces are in `app/_og/shared.tsx`; their source PNGs live in
-  `assets/og/` (the renderer cannot read WebP) and are not served publicly.
+  `app/_og/shared.tsx` sets each page's headline over a picture from the site.
+  The pictures (`scene-*.jpg`) and a static copy of Figtree live in
+  `assets/og/`, because the renderer reads neither WebP nor variable fonts.
 - Structured data: `app/structured-data.ts` holds the Organization, WebSite,
   and Product (with the pre-order offer and free US shipping) graphs. The
   homepage and store include the product; every inner page adds a breadcrumb.
@@ -206,53 +207,73 @@ elsewhere), with PDFs in 2 MB parts that are streamed to viewers. Wrong
 passwords are limited to 10 an hour per connection. Storage is
 `app/business-plan.mjs`; the page is `app/(tools)/bp/`.
 
-## Product artwork
+## Design
 
-The V11 renders live in `public/images/` as transparent WebP files
-(`synoring-<finish>-600.webp` and `-1200.webp`), cropped to the ring from the
-1800 px masters. `ringRenders` in `app/product-visual.tsx` maps them to the
-store finishes, and `productMedia` assigns them to page slots:
+The site is dark, and the ring is lit the way it would be photographed. The
+rules for pictures, type, and motion are at the top of `app/globals.css`;
+inner pages are in `app/pages.css`. Text is set in Figtree, on a measure of
+1200px. A picture either stays on that measure, whole, or fills the screen and
+fades out before the next section. The internal tools
+and `/unsubscribe` keep a light theme (`data-theme="light"`).
 
-- `detail`: Rose Gold in the product introduction.
-- `lifestyle`: none yet; the section stays hidden until an image is supplied.
+The navigation bar is one pane of glass floating over every page
+(`FloatingHeader` in `app/interactions.tsx`). It steps aside on the way down and
+comes back on the way up; with reduced motion it stays.
 
-The hero headline cycles through the devices Syno can control
-(`hero.devices` in `app/copy/home.ts`, animated by `app/rotating-words.tsx`); a
-screen-reader sentence in the heading lists them all, and reduced-motion users
-see the first one only.
+The home page opens with one continuous shot in `app/home/stage.tsx`, driven
+by the scroll position: the ring stands on a polished table, turns, the camera
+passes through it into a view through glasses, and the four gestures play on the
+ring and the lens. The first picture is a plain image (`.opening-photo`) until
+the canvas takes over in the same place. Change its size or its ring in `PHOTO`
+and in the CSS together. For the circle, the camera draws back to the hand
+wearing the ring; `HAND` marks its fingertip, ring, and wrist.
+`app/home/hud.ts` draws the display. `app/home/teardown.tsx` takes the ring
+apart, on the home page and in the store. With reduced motion, both show their
+finished state without playing.
 
-The homepage opening screen uses the Space Gray front orthographic view
-(`synoring-front-*.webp`, `ringFrontView`), cropped so the bore centre is the
-image centre. It is sized from the height left under the headline and centred
-on the hero's bottom edge, so only the upper half of the ring shows.
-The technology section uses the V2 vertical exploded view
-(`synoring-exploded-*.webp`, `explodedView`): ceramic shell, flexible circuit,
-arc battery, and steel inner band. Each callout sits at its layer's centre,
-given in `explodedView.layers` as a percentage of the image height. Re-measure
-those if the image is re-rendered. The store's "Inside Syno" view shows the
-circuit wrapped around the battery (`synoring-circuit-*.webp`).
-The early-access section lines up all four finishes. The renders carry no
-background or shadow; the `--render-shadow` token in `app/globals.css`
-grounds them on whatever section they sit on. A `null` slot keeps its drawn
-placeholder. The store gallery and pre-order review use the render for the
-selected finish (`storeRenders` in `app/store/product.ts`).
+## Product renders
 
-The store's technical specifications open with a dimension drawing built
-from the V11 Space Gray orthographic renders (`synoring-view-front`, `-side`,
-`-top`; transparent 1000 px WebP). All three share one camera scale, so the
-8 mm band-width line in `app/pages.css` is placed as a percentage of the
-source frame. Re-measure it if the views are re-rendered. Inner and outer
-diameter follow ring size, so they are not dimensioned.
+All product pictures are rendered from the ring's Blender model.
+
+- `public/images/hero-*`: the ring on the table, the first screen.
+- `public/sequences/hand-*`: the hand that draws the circle, cut out. It comes
+  from the product film's picture of the hand, with less colour and the wrist
+  faded out.
+- `public/sequences/turn-*`: 48 frames of the ring turning to face the camera,
+  with `strip-*` (the touch strip). The whole ring is in frame, with room
+  around it.
+- `public/sequences/open-wide`, `open-tall`: the ring coming apart, across the
+  screen (48 frames) and upright for phones (36 frames).
+- `app/home/geometry.json`: exported with the frames. It holds the camera
+  matrices that place the fingertip and the opening of the ring, the outline
+  of each lens, and the position of each part. Replace it whenever the frames
+  are rendered again.
+- `public/images/studio-<finish>-*`: each finish in a set of its own metal.
+  `studio-lineup-*` has all four. `circuit-dark-*` is the circuit around its
+  battery, and `ring-above-*` the ring at the end of the home page.
+- `public/images/night-street`, `dusk-park`, `blue-riverside`, and
+  `glasses-frame`: what the wearer sees, on the home page and in the demo.
+- `synoring-<finish>-*`: the earlier transparent renders. Only structured data
+  and the image sitemap use them.
+
+`app/product-visual.tsx` maps the pictures to finishes and pages. The home page
+and the store share the chosen finish through `useFinish`
+(`app/store/use-finish.ts`), which keeps it for the visit. To add a finish, add
+it to `app/store/product.ts` and render its studio picture.
+
+The store's specifications open with three orthographic views
+(`synoring-view-*`). They share one camera scale, so the 8 mm band-width line
+in `app/pages.css` is placed as a percentage of the source frame. Measure it
+again if the views are re-rendered. Inner and outer diameter follow ring size,
+so they are not dimensioned.
 
 ## AR experience
 
 `app/ar-experience.tsx` contains the full-viewport modal and three simulated
 scenes: music, reading, and navigation. It renders a smart-glasses display:
-a monochrome green, line-only HUD (`--hud` tokens in `app/ar-experience.css`)
-over an illustrated world drawn in `app/world-scenes.tsx`: a city street for
-music, a café window seat for reading, and a riverside path for navigation.
-The scenes are SVG built on one shared perspective, so they need no image
-files. `app/gesture-input.mjs` holds circle
+white type on dark glass (`--hud` tokens in `app/ar-experience.css`) over an
+evening scene from `app/world-scenes.tsx`: a street for music, a park for
+reading, and a riverside for navigation. `app/gesture-input.mjs` holds circle
 recognition and scene state, with focused tests in `tests/gesture-input.test.mjs`.
 
 - Move the pointer to move the ring cursor; click to select.
@@ -275,7 +296,7 @@ The site is in English and Simplified Chinese. English keeps its plain URLs
 (`/store`); Chinese lives under `/zh` (`/zh/store`). The pages are in
 `app/[lang]/`, and `next.config.ts` rewrites the English URLs onto
 `/en/...` (`/en` itself redirects back). The language switch sits left of
-"Get early access" in the navigation bar, and inside the menu on narrow
+"Pre-order" in the navigation bar, and inside the menu on narrow
 phones; it links to the same page in the other language.
 
 All copy lives in `app/copy/`, one module per page plus `site.ts` for the
@@ -342,7 +363,7 @@ ships first; once the size is confirmed, the ring ships with its charger
 (full charge in about 1.5 hours).
 
 `app/store/product.ts` defines the four finishes, $99 USD pre-order price,
-$129 USD regular price, and per-finish artwork slots (`storeRenders`).
+and $129 USD regular price.
 The Pre-order button opens a review with the selected finish, quantity,
 savings, and subtotal. Request pre-order adds the email to the waitlist with
 the chosen finish and quantity; no payment is collected. Unknown hardware details

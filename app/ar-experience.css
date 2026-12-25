@@ -1,12 +1,12 @@
-/* Smart-glasses demo: an illustrated world behind a monochrome green HUD. */
+/* Smart-glasses demo: an evening scene behind a white display on glass. */
 .ar-experience-card,
 .ar-demo {
-  --hud: #62f59a;
-  --hud-dim: rgb(98 245 154 / 0.64);
-  --hud-faint: rgb(98 245 154 / 0.26);
-  --hud-fill: rgb(98 245 154 / 0.09);
-  --hud-glow: 0 0 10px rgb(98 245 154 / 0.42);
-  --glass: rgb(10 16 13 / 0.46);
+  --hud: #fff;
+  --hud-dim: rgb(255 255 255 / 0.68);
+  --hud-faint: rgb(255 255 255 / 0.24);
+  --hud-fill: rgb(255 255 255 / 0.12);
+  --hud-glow: 0 1px 14px rgb(0 0 0 / 0.35);
+  --glass: rgb(20 24 29 / 0.5);
   --glass-line: rgb(255 255 255 / 0.15);
 }
 
@@ -15,15 +15,15 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #1a221e;
+  background: #0b0e12;
 }
 .world-scene {
   position: absolute;
-  inset: -8px;
-  width: calc(100% + 16px);
-  height: calc(100% + 16px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   opacity: 0;
-  filter: blur(1.2px) saturate(0.9);
   transition: opacity 0.7s ease;
 }
 .world-scene.is-active {
@@ -33,57 +33,19 @@
 .world-tint {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse at 50% 48%, rgb(4 9 7 / 0.12), rgb(4 9 7 / 0.6)),
-    rgb(4 9 7 / 0.2);
+  background: radial-gradient(ellipse at 50% 48%, rgb(5 7 9 / 0.1), rgb(5 7 9 / 0.62));
 }
 
-/* Shared HUD elements */
-.hud-corners {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.hud-corners > i {
-  position: absolute;
-  width: 22px;
-  height: 22px;
-  border: 0 solid var(--hud-dim);
-}
-.hud-corners > i:nth-child(1) {
-  top: 0;
-  left: 0;
-  border-top-width: 1.5px;
-  border-left-width: 1.5px;
-}
-.hud-corners > i:nth-child(2) {
-  top: 0;
-  right: 0;
-  border-top-width: 1.5px;
-  border-right-width: 1.5px;
-}
-.hud-corners > i:nth-child(3) {
-  bottom: 0;
-  left: 0;
-  border-bottom-width: 1.5px;
-  border-left-width: 1.5px;
-}
-.hud-corners > i:nth-child(4) {
-  bottom: 0;
-  right: 0;
-  border-bottom-width: 1.5px;
-  border-right-width: 1.5px;
-}
+/* Shared display elements: white type on one pane of dark glass */
 .ar-hud,
 .ar-card-hud,
 .hud-launcher {
   color: var(--hud);
   text-shadow: var(--hud-glow);
-}
-.ar-hud .icon,
-.ar-card-hud .icon,
-.hud-launcher .icon {
-  filter: drop-shadow(0 0 4px rgb(98 245 154 / 0.5));
+  background: rgb(24 28 34 / 0.44);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 24px;
+  backdrop-filter: blur(22px) saturate(1.2);
 }
 .hud-head {
   display: flex;
@@ -107,10 +69,8 @@
 .hud-map-zoom,
 .hud-stops button,
 .hud-apps button {
-  font-family: var(--font-mono), ui-monospace, Menlo, monospace;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 .hud-app {
   display: flex;
@@ -128,8 +88,7 @@
 }
 .hud-label {
   display: block;
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-size: 13px;
 }
 .ar-hud button,
 .hud-launcher button {
@@ -192,34 +151,59 @@
   transition: width 0.3s ease;
 }
 
-/* Preview card on the demo page */
+/* The way in, on the demo page: the right lens, edge to edge */
 .ar-experience-card {
+  /* The whole lens is in view, and the street fades out before every edge. */
+  --card: clamp(520px, 100svh - 170px, 720px);
+  --lens: calc(var(--card) * 0.92);
   position: relative;
-  height: 600px;
+  height: var(--card);
   overflow: hidden;
-  border-radius: var(--radius);
   color: #fff;
   text-align: left;
   isolation: isolate;
-  background: #1a221e;
 }
-.ar-card-world {
-  z-index: -2;
-}
-.ar-experience-card:after {
+.ar-experience-card::after {
   content: "";
   position: absolute;
-  inset: 0;
   z-index: -1;
-  background: linear-gradient(transparent 45%, rgb(4 9 7 / 0.78));
-  pointer-events: none;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, var(--paper), transparent 14%, transparent 84%, var(--paper)),
+    linear-gradient(to right, var(--paper), transparent 26%, transparent 74%, var(--paper));
+}
+.ar-card-world,
+.ar-card-glasses {
+  z-index: -1;
+}
+.ar-card-world {
+  mask-image: linear-gradient(transparent 1%, #000 16%, #000 82%, transparent 99%);
+}
+/* The lens is 719 of the frame's 1920 wide, centred at 75 % and 51 %. */
+.ar-card-glasses {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--lens) * 2.67);
+  max-width: none;
+  height: auto;
+  transform: translate(-75%, -51.2%);
+  mask-image: linear-gradient(to right, #000 88%, transparent 99.5%);
+}
+/* Past the lens the street is dimmer. */
+.ar-experience-card .world-tint {
+  background: radial-gradient(
+    ellipse calc(var(--lens) * 0.6) calc(var(--lens) * 0.5),
+    rgb(5 7 9 / 0.1) 72%,
+    rgb(5 7 9 / 0.68)
+  );
 }
 .ar-card-hud {
   position: absolute;
-  top: 64px;
+  top: calc(50% - 188px);
   left: 50%;
-  width: 400px;
-  padding: 22px 26px 24px;
+  width: 420px;
+  padding: 24px 28px 28px;
   transform: translateX(-50%);
 }
 .ar-card-hud .hud-head {
@@ -227,8 +211,8 @@
 }
 .ar-card-hud strong {
   display: block;
-  margin-top: 8px;
-  font-size: 30px;
+  margin-top: 6px;
+  font-size: 26px;
   font-weight: 400;
   letter-spacing: -0.02em;
 }
@@ -244,7 +228,6 @@
   align-items: center;
   gap: 12px;
   margin-top: 20px;
-  font-family: var(--font-mono), ui-monospace, Menlo, monospace;
   font-size: 11px;
   color: var(--hud-dim);
 }
@@ -261,34 +244,18 @@
 }
 .ar-card-cursor {
   position: absolute;
-  top: 300px;
+  top: calc(50% + 6px);
   left: calc(50% + 236px);
   width: 56px;
   height: 56px;
-  filter: drop-shadow(0 0 6px rgb(98 245 154 / 0.5));
-}
-.ar-card-copy {
-  position: absolute;
-  left: 52px;
-  right: 280px;
-  bottom: 48px;
-}
-.ar-card-copy h2 {
-  font-size: clamp(32px, 3.4vw, 48px);
-  line-height: 1.08;
-}
-.ar-card-copy > p {
-  margin-top: 16px;
-  font-size: var(--text-md);
-  color: rgb(255 255 255 / 0.74);
+  filter: drop-shadow(0 1px 5px rgb(0 0 0 / 0.5));
 }
 .ar-try-button {
   position: absolute;
-  right: 52px;
-  bottom: 52px;
-  min-height: 52px;
-  padding: 0 32px;
-  font-size: 16px;
+  top: calc(50% + 96px);
+  left: 50%;
+  min-width: 150px;
+  transform: translateX(-50%);
 }
 
 /* Cursor: a circle, with an outer track that fills while you hold. */
@@ -342,7 +309,7 @@
   overflow: hidden;
   isolation: isolate;
   color: #fff;
-  background: #101613;
+  background: #0b0e12;
 }
 .ar-demo[open] {
   display: grid;
@@ -350,7 +317,7 @@
   animation: ar-expand 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .ar-demo::backdrop {
-  background: #0d1210;
+  background: #050709;
 }
 .ar-environment {
   z-index: -1;
@@ -363,7 +330,7 @@
   align-items: center;
   gap: 20px;
   padding: 22px 32px;
-  background: linear-gradient(rgb(3 7 5 / 0.55), transparent);
+  background: linear-gradient(rgb(5 7 9 / 0.55), transparent);
 }
 .ar-demo-header > div {
   display: flex;
@@ -408,7 +375,7 @@
 }
 .ar-scene-switcher > button[aria-pressed="true"] {
   background: rgb(255 255 255 / 0.94);
-  color: #101613;
+  color: #0b0e12;
 }
 .ar-close {
   display: flex;
@@ -451,9 +418,9 @@
   z-index: -1;
   background: radial-gradient(
     ellipse 46% 44% at 50% 50%,
-    rgb(3 8 6 / 0.5),
-    rgb(3 8 6 / 0.28) 60%,
-    rgb(3 8 6 / 0)
+    rgb(5 7 9 / 0.5),
+    rgb(5 7 9 / 0.28) 60%,
+    rgb(5 7 9 / 0)
   );
   pointer-events: none;
 }
@@ -639,10 +606,10 @@
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 4px rgb(98 245 154 / 0.7));
+  filter: drop-shadow(0 1px 5px rgb(0 0 0 / 0.5));
 }
 .hud-map-stop {
-  fill: #07130c;
+  fill: #12161b;
   stroke: var(--hud);
   stroke-width: 2;
 }
@@ -651,9 +618,7 @@
 }
 .hud-map text {
   fill: var(--hud);
-  font-family: var(--font-mono), ui-monospace, Menlo, monospace;
   font-size: 14px;
-  letter-spacing: 0.04em;
 }
 .hud-map-zoom {
   position: absolute;
@@ -768,8 +733,7 @@
   transform: translateX(-50%);
   border: 1px solid var(--hud-faint);
   border-radius: 999px;
-  background: rgb(3 8 6 / 0.4);
-  font-family: var(--font-mono), ui-monospace, Menlo, monospace;
+  background: rgb(5 7 9 / 0.4);
   font-size: 12px;
   white-space: nowrap;
   color: var(--hud);
@@ -793,8 +757,8 @@
   pointer-events: none;
 }
 .ar-gesture-trail polyline {
-  stroke: rgb(98 245 154 / 0.6);
-  filter: drop-shadow(0 0 4px rgb(98 245 154 / 0.6));
+  stroke: rgb(255 255 255 / 0.7);
+  filter: drop-shadow(0 1px 5px rgb(0 0 0 / 0.5));
 }
 .ar-ring-cursor {
   position: absolute;
@@ -806,7 +770,7 @@
   margin: -28px 0 0 -28px;
   opacity: 0;
   pointer-events: none;
-  filter: drop-shadow(0 0 6px rgb(98 245 154 / 0.5))
+  filter: drop-shadow(0 1px 5px rgb(0 0 0 / 0.5))
     drop-shadow(0 1px 2px rgb(0 0 0 / 0.6));
   will-change: transform;
 }
@@ -823,7 +787,7 @@
   align-items: center;
   gap: 24px;
   padding: 18px 32px 24px;
-  background: linear-gradient(transparent, rgb(3 7 5 / 0.62));
+  background: linear-gradient(transparent, rgb(5 7 9 / 0.62));
 }
 .ar-input-legend {
   display: flex;
@@ -885,7 +849,7 @@
   padding: 26px;
   overflow: auto;
   border-radius: 18px;
-  background: rgb(12 18 15 / 0.86);
+  background: rgb(17 21 26 / 0.92);
 }
 .ar-help > button {
   position: absolute;
@@ -967,15 +931,6 @@
 }
 
 @media (max-width: 1000px) {
-  .ar-card-copy {
-    left: 36px;
-    right: 220px;
-    bottom: 40px;
-  }
-  .ar-try-button {
-    right: 36px;
-    bottom: 44px;
-  }
   .ar-demo-header {
     padding: 18px 22px;
   }
@@ -990,36 +945,20 @@
   }
 }
 @media (max-width: 700px) {
+  .ar-experience-card {
+    --card: 500px;
+    --lens: 128vw;
+  }
   .ar-card-hud {
-    top: 40px;
-    width: calc(100% - 48px);
+    width: calc(100% - 56px);
     max-width: 360px;
-    padding: 18px 20px 20px;
+    padding: 18px 20px 22px;
   }
   .ar-card-hud strong {
-    font-size: 26px;
+    font-size: 24px;
   }
   .ar-card-cursor {
     display: none;
-  }
-  .ar-card-copy {
-    left: 26px;
-    right: 26px;
-    bottom: 120px;
-  }
-  .ar-card-copy h2 {
-    font-size: 28px;
-  }
-  .ar-card-copy > p {
-    max-width: 300px;
-  }
-  .ar-try-button {
-    left: 26px;
-    right: auto;
-    bottom: 40px;
-    min-height: 48px;
-    padding: 0 26px;
-    font-size: var(--text-sm);
   }
   .ar-demo-header {
     display: grid;

@@ -1,45 +1,34 @@
 import { homeCopy } from "../copy/home";
 import { siteCopy } from "../copy/site";
+import { storeCopy } from "../copy/store";
+import { demoCopy } from "../copy/demo";
+import { FinishShowcase } from "../home/finish-showcase";
+import { RingDrawing } from "../home/ring-drawing";
+import { Stage } from "../home/stage";
+import { Teardown } from "../home/teardown";
 import { localePath, pageLang, type PageProps } from "../i18n";
+import { ArrowIcon, PlusIcon } from "../icons";
+import { productMedia } from "../product-visual";
 import {
-  ArrowIcon,
-  CircleIcon,
-  GlideIcon,
-  HoldIcon,
-  NavigationIcon,
-  PauseIcon,
-  PlusIcon,
-  TapIcon,
-} from "../icons";
-import {
-  ProductVisual,
-  explodedView,
-  productMedia,
-  ringFrontView,
-  ringRenders,
-  ringRenderSize,
-} from "../product-visual";
-import { RotatingWords } from "../rotating-words";
-import { ArrowLink, Note, SiteFooter, SiteHeader } from "../site-components";
-import { finishes } from "../store/product";
+  ArrowLink,
+  Note,
+  Recordings,
+  SectionHead,
+  SiteFooter,
+  SiteHeader,
+} from "../site-components";
 import { jsonLd, organization, product, website } from "../structured-data";
-import { Br, fill } from "../text";
+import { Br } from "../text";
 import { WaitlistSignup } from "../waitlist-form";
-
-const explodedLayers = [
-  { id: "shell", side: "left" },
-  { id: "circuit", side: "right" },
-  { id: "battery", side: "left" },
-  { id: "band", side: "right" },
-] as const;
-
-const demoIcons = [TapIcon, GlideIcon, CircleIcon, HoldIcon];
 
 export default async function Home({ params }: PageProps) {
   const lang = await pageLang(params);
   const copy = homeCopy[lang];
   const shared = siteCopy[lang];
+  const store = storeCopy[lang];
+  const recordings = demoCopy[lang].recordings.videos;
   const path = (to: string) => localePath(lang, to);
+  const preorder = shared.navigation["/store"];
   return (
     <>
       <script
@@ -52,329 +41,155 @@ export default async function Home({ params }: PageProps) {
         {shared.skipLink}
       </a>
       <div className="site-frame" id="top">
-        <a className="news-bar" href="https://wacv27seai.synoring.ai/">
-          {copy.news}
-          <span>{copy.newsDate}</span>
-          <ArrowIcon />
-        </a>
-        <SiteHeader lang={lang} home />
+        <SiteHeader lang={lang} />
         <main id="main">
-          <section className="hero" aria-labelledby="hero-title">
-            <div className="hero-copy">
-              <h1 id="hero-title">
-                <span className="sr-only">{copy.hero.summary}</span>
-                {copy.hero.lines.map((line) => {
-                  const [before, after] = line.split("{device}");
-                  return (
-                    <span key={line} className="hero-title-line" aria-hidden="true">
-                      {before}
-                      {after !== undefined && (
-                        <>
-                          <RotatingWords words={copy.hero.devices} />
-                          {after}
-                        </>
-                      )}
-                    </span>
-                  );
-                })}
-              </h1>
-              <p>{copy.hero.subtitle}</p>
-              <a className="button" href="#why">
-                {copy.hero.cta}
-              </a>
-            </div>
-            <div className="hero-art">
-              <img
-                className="hero-ring"
-                src={ringFrontView.src}
-                srcSet={ringFrontView.srcSet}
-                sizes="(max-width: 760px) 116vw, 1100px"
-                width={ringFrontView.width}
-                height={ringFrontView.height}
-                fetchPriority="high"
-                alt={copy.hero.alt}
-              />
-            </div>
-          </section>
-
-          <section className="product-intro" id="why">
-            <p className="intro-line">
-              {copy.intro.line[0]}
-              <br className="desktop-break" /> {copy.intro.line[1]}
-            </p>
-            <div className="product-showcase">
-              <div className="product-caption">
-                <span>{copy.intro.captions[0].label}</span>
-                <p>
-                  <Br text={copy.intro.captions[0].text} />
-                </p>
-              </div>
-              <div className="showcase-art">
-                <ProductVisual
-                  slot="detail"
-                  alt={fill(shared.renderAlt, { finish: shared.finishes["rose-gold"] })}
-                />
-              </div>
-              <div className="product-caption">
-                <span>{copy.intro.captions[1].label}</span>
-                <p>
-                  <Br text={copy.intro.captions[1].text} />
-                </p>
-              </div>
-            </div>
-            <h2>
-              <Br text={copy.intro.title} />
-            </h2>
-            <p className="intro-function">{copy.intro.gestures}</p>
-          </section>
-
-          <section className="product-facts content-width" aria-label={copy.factsLabel}>
-            {copy.facts.map((fact) => (
-              <article key={fact.stage}>
-                <span>{fact.stage}</span>
-                <h3>{fact.title}</h3>
-                <p>{fact.text}</p>
-              </article>
-            ))}
-          </section>
-
-          {productMedia.lifestyle && (
-            <section
-              className="lifestyle-section content-width"
-              aria-label={copy.lifestyle.label}
-            >
-              <div className="lifestyle-media">
-                <img
-                  src={productMedia.lifestyle.src}
-                  srcSet={productMedia.lifestyle.srcSet}
-                  alt={productMedia.lifestyle.alt}
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div className="lifestyle-copy">
-                  <h2>
-                    <Br text={copy.lifestyle.title} />
-                  </h2>
-                  <p>
-                    <Br text={copy.lifestyle.text} />
-                  </p>
-                </div>
-              </div>
-            </section>
-          )}
-
-          <section
-            className="gestures-section content-width"
-            id="gestures"
-            aria-labelledby="demo-strip-title"
+          <Stage
+            items={copy.gestures.items}
+            hud={copy.gestures.hud}
+            title={copy.gestures.title}
+            labels={{
+              gestures: copy.gestures.label,
+              play: copy.gestures.play,
+              pause: copy.gestures.pause,
+            }}
           >
-            <div className="demo-strip">
-              <div className="demo-strip-copy">
-                <span className="eyebrow">{copy.demo.eyebrow}</span>
-                <h2 id="demo-strip-title">
-                  <Br text={copy.demo.title} />
-                </h2>
-              </div>
-              <ul className="demo-strip-gestures">
-                {copy.demo.gestures.map((gesture, index) => {
-                  const Icon = demoIcons[index];
-                  return (
-                    <li key={gesture}>
-                      <Icon />
-                      {gesture}
-                    </li>
-                  );
-                })}
-              </ul>
-              <a className="button" href={path("/demo")}>
-                {copy.demo.cta}
-              </a>
-            </div>
-          </section>
-
-          <section
-            className="possibilities content-width"
-            aria-labelledby="possibilities-title"
-          >
-            <h2 id="possibilities-title">
-              <Br text={copy.possibilities.title} />
-            </h2>
-            <div className="possibility-grid">
-              <article className="possibility music">
-                <div className="music-visual" aria-hidden="true">
-                  <div className="record">
-                    <div />
-                  </div>
-                  <span className="play-symbol">
-                    <PauseIcon />
-                  </span>
-                </div>
-                <div className="possibility-copy">
-                  <h3>
-                    <Br text={copy.possibilities.music.title} />
-                  </h3>
-                  <p>{copy.possibilities.music.text}</p>
-                </div>
-              </article>
-              <article className="possibility reading">
-                <div className="reading-visual" aria-hidden="true">
-                  <span>
-                    {copy.possibilities.readingArt.text}
-                    <br />
-                    <em>{copy.possibilities.readingArt.emphasis}</em>
-                  </span>
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                </div>
-                <div className="possibility-copy">
-                  <h3>
-                    <Br text={copy.possibilities.reading.title} />
-                  </h3>
-                  <p>{copy.possibilities.reading.text}</p>
-                </div>
-              </article>
-              <article className="possibility navigation">
-                <div className="navigation-visual" aria-hidden="true">
-                  <div className="navigation-path" />
-                  <NavigationIcon className="navigation-turn" />
-                </div>
-                <div className="possibility-copy">
-                  <h3>
-                    <Br text={copy.possibilities.navigation.title} />
-                  </h3>
-                  <p>{copy.possibilities.navigation.text}</p>
-                </div>
-              </article>
-            </div>
-          </section>
-
-          <section
-            className="technology-section content-width"
-            id="technology"
-            aria-labelledby="technology-title"
-          >
-            <div className="technology-heading">
-              <h2 id="technology-title">
-                <Br text={copy.technology.title} />
-              </h2>
-              <p>{copy.technology.text}</p>
-            </div>
-            <figure className="exploded-stage">
-              <div className="exploded-art">
-                <img
-                  className="exploded-image"
-                  src={explodedView.src}
-                  srcSet={explodedView.srcSet}
-                  sizes="(max-width: 760px) 220px, 320px"
-                  width={explodedView.width}
-                  height={explodedView.height}
-                  loading="lazy"
-                  decoding="async"
-                  alt={copy.technology.alt}
-                />
-                {explodedLayers.map((layer, index) => (
-                  <span
-                    key={layer.id}
-                    className={`exploded-marker side-${layer.side}`}
-                    style={{ top: `${explodedView.layers[layer.id]}%` }}
-                    aria-hidden="true"
-                  >
-                    {index + 1}
-                  </span>
-                ))}
-              </div>
-              <ol className="exploded-callouts">
-                {explodedLayers.map((layer, index) => (
-                  <li
-                    key={layer.id}
-                    className={`side-${layer.side}`}
-                    style={{ top: `${explodedView.layers[layer.id]}%` }}
-                  >
-                    <span className="exploded-index">0{index + 1}</span>
-                    <h3>{copy.technology.layers[layer.id].title}</h3>
-                    <p>{copy.technology.layers[layer.id].text}</p>
-                  </li>
-                ))}
-              </ol>
-              <figcaption>
-                {copy.technology.caption}
-                <Note lang={lang} number={3} />
-              </figcaption>
-            </figure>
-          </section>
-
-          <section className="connection-section content-width">
-            <div className="section-heading">
-              <div>
-                <span className="eyebrow">{copy.connection.eyebrow}</span>
-                <h2>
-                  <Br text={copy.connection.title} />
-                </h2>
-              </div>
-              <p>{copy.connection.text}</p>
-            </div>
-            <ol className="connection-flow">
-              {copy.connection.steps.map(([title, text], index) => (
-                <li key={title}>
-                  <span className="step-index">0{index + 1}</span>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section className="home-developer content-width">
             <div>
-              <span className="eyebrow">{copy.developers.eyebrow}</span>
-              <h2>
-                <Br text={copy.developers.title} />
-              </h2>
-              <p>{copy.developers.text}</p>
-              <ArrowLink href={path("/developers")}>{copy.developers.link}</ArrowLink>
+              <a className="hero-news" href="https://wacv27seai.synoring.ai/">
+                {copy.news}
+                <span>{copy.newsDate}</span>
+                <ArrowIcon />
+              </a>
+              <h1 id="hero-title">
+                <Br text={copy.hero.title} />
+              </h1>
             </div>
-            <div className="mapping-preview">
-              {copy.developers.mappings.map(([gesture, action]) => (
-                <div key={gesture}>
-                  <strong>{gesture}</strong>
-                  <span>{action}</span>
+            <div className="opening-offer">
+              <p>{copy.hero.text}</p>
+              <div className="actions">
+                <a className="button button-solid" href={path("/store")}>
+                  {preorder}
+                </a>
+                <a className="button button-outline" href={path("/demo")}>
+                  {copy.hero.demo}
+                </a>
+              </div>
+              <p className="small">
+                {copy.hero.note}
+                <Note lang={lang} number={4} />
+              </p>
+            </div>
+          </Stage>
+
+          <section className="recordings section gutter" aria-labelledby="recordings-title">
+            <SectionHead id="recordings-title" title={copy.recordings.title}>
+              {copy.recordings.text}
+            </SectionHead>
+            <Recordings videos={recordings} />
+            <ArrowLink href={path("/demo")}>{copy.recordings.link}</ArrowLink>
+          </section>
+
+          <section className="build section gutter" id="build" aria-labelledby="build-title">
+            <SectionHead id="build-title" title={copy.build.title}>
+              {copy.build.text}
+            </SectionHead>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{copy.build.gesture}</th>
+                    {copy.build.apps.map((app) => (
+                      <th scope="col" key={app}>
+                        {app}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {copy.build.rows.map(([gesture, ...actions]) => (
+                    <tr key={gesture}>
+                      <th scope="row">{gesture}</th>
+                      {actions.map((action, index) => (
+                        <td key={copy.build.apps[index]} data-app={copy.build.apps[index]}>
+                          {action}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <ArrowLink href={path("/developers")}>{copy.build.link}</ArrowLink>
+          </section>
+
+          <section className="worn" id="why" aria-labelledby="why-title">
+            <img
+              src={productMedia.worn.src}
+              srcSet={productMedia.worn.srcSet}
+              sizes="(max-width: 760px) 190vh, 100vw"
+              width={productMedia.worn.width}
+              height={productMedia.worn.height}
+              loading="lazy"
+              decoding="async"
+              alt={copy.why.alt}
+            />
+            <div className="worn-copy gutter">
+              <h2 id="why-title">
+                <Br text={copy.why.title} />
+              </h2>
+              <div>
+                <p>{copy.why.text}</p>
+                <ArrowLink href={path("/about")}>{copy.why.link}</ArrowLink>
+              </div>
+            </div>
+          </section>
+
+          <section id="inside" aria-labelledby="inside-title">
+            <Teardown layers={store.inside.layers} alt={store.inside.alt}>
+              <h2 id="inside-title">
+                <Br text={copy.inside.title} />
+              </h2>
+              <p>{copy.inside.text}</p>
+            </Teardown>
+          </section>
+
+          <section className="facts section gutter" id="ring" aria-labelledby="ring-title">
+            <SectionHead id="ring-title" title={copy.ring.title}>
+              {copy.ring.text}
+              <Note lang={lang} number={3} />
+            </SectionHead>
+            <figure>
+              <RingDrawing copy={copy.ring.drawing} />
+            </figure>
+            <dl>
+              {copy.ring.specs.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
                 </div>
               ))}
-              <p>{copy.developers.note}</p>
-            </div>
+            </dl>
+            <ArrowLink href={path("/store#specifications")}>{copy.ring.link}</ArrowLink>
           </section>
 
-          <section className="closing-section" id="early-access">
-            <div className="closing-copy">
-              <h2>
-                <Br text={copy.closing.title} />
-              </h2>
-              <p>{copy.closing.text}</p>
-              <WaitlistSignup lang={lang} copy={shared.waitlist} />
-            </div>
-            <ul className="closing-lineup" aria-label={copy.closing.lineup}>
-              {finishes.map((finish) => (
-                <li key={finish.id}>
-                  <img
-                    src={ringRenders[finish.id].src}
-                    srcSet={ringRenders[finish.id].srcSet}
-                    sizes="(max-width: 760px) 44vw, 260px"
-                    width={ringRenderSize.width}
-                    height={ringRenderSize.height}
-                    loading="lazy"
-                    decoding="async"
-                    alt={fill(shared.renderAlt, { finish: shared.finishes[finish.id] })}
-                  />
-                  <span>{shared.finishes[finish.id]}</span>
-                </li>
-              ))}
-            </ul>
+          <section className="section gutter" id="preorder" aria-labelledby="preorder-title">
+            <SectionHead id="preorder-title" title={copy.preorder.title}>
+              {copy.preorder.text}
+              <Note lang={lang} number={1} />
+            </SectionHead>
+            <FinishShowcase
+              names={shared.finishes}
+              alt={shared.renderAlt}
+              legend={copy.preorder.choose}
+            >
+              <span className="small">{copy.preorder.note}</span>
+              <a className="button button-solid" href={path("/store")}>
+                {preorder}
+              </a>
+            </FinishShowcase>
           </section>
 
-          <section className="faq-section content-width" id="faq">
-            <h2>{copy.faq.title}</h2>
+          <section className="section split gutter" id="faq" aria-labelledby="faq-title">
+            <SectionHead id="faq-title" title={copy.faq.title} />
             <div className="faq-list">
               <details id="progress">
                 <summary>
@@ -383,7 +198,6 @@ export default async function Home({ params }: PageProps) {
                 <p>
                   {copy.faq.shipping.answer}
                   <Note lang={lang} number={2} />
-                  <Note lang={lang} number={4} />
                 </p>
               </details>
               <details>
@@ -394,14 +208,44 @@ export default async function Home({ params }: PageProps) {
               </details>
               <details>
                 <summary>
+                  {copy.faq.payment.question} <PlusIcon />
+                </summary>
+                <p>{copy.faq.payment.answer}</p>
+              </details>
+              <details>
+                <summary>
                   {copy.faq.developers.question} <PlusIcon />
                 </summary>
                 <p>
                   {copy.faq.developers.answer}{" "}
-                  <a href={shared.developerEmail}>{copy.faq.developers.link}</a>
+                  <a href={path("/developers")}>{copy.faq.developers.link}</a>
                 </p>
               </details>
             </div>
+          </section>
+
+          <section
+            className="updates section gutter"
+            id="updates"
+            aria-labelledby="updates-title"
+          >
+            <div>
+              <h2 id="updates-title">
+                <Br text={copy.updates.title} />
+              </h2>
+              <p>{copy.updates.text}</p>
+              <WaitlistSignup lang={lang} copy={shared.waitlist} />
+            </div>
+            <img
+              src="/images/ring-above-560.webp"
+              srcSet="/images/ring-above-560.webp 560w, /images/ring-above-1000.webp 1000w"
+              sizes="(max-width: 860px) 72vw, 440px"
+              width="1000"
+              height="1000"
+              loading="lazy"
+              decoding="async"
+              alt=""
+            />
           </section>
         </main>
         <SiteFooter lang={lang} />

@@ -9,15 +9,19 @@ export function DemoVideo({
   src,
   poster,
   label,
+  start = 0,
 }: {
   src: string;
   poster: string;
   label: string;
+  /** Seconds in, for the first time through. The poster shows this frame. */
+  start?: number;
 }) {
   const video = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const element = video.current;
+    if (element && start) element.currentTime = start;
     if (!element || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let pausedByVisitor = false;
     let pausingForScroll = false;
@@ -47,7 +51,7 @@ export function DemoVideo({
       element.removeEventListener("pause", onPause);
       element.removeEventListener("play", onPlay);
     };
-  }, []);
+  }, [start]);
 
   return (
     <video

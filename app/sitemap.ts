@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { languages, localePath, locales } from "./i18n";
-import { ringFrontView, ringRenders } from "./product-visual";
+import { productMedia, ringRenders } from "./product-visual";
 import { navigation, site } from "./site";
 
 const updated = new Date("2026-10-07T00:00:00.000Z");
@@ -11,7 +11,7 @@ const renders = Object.values(ringRenders).map((render) =>
 
 /* Image entries help product renders surface in image search. */
 const images: Record<string, string[]> = {
-  "/": [absolute(ringFrontView.src), ...renders],
+  "/": [absolute(productMedia.worn.src), ...renders],
   "/store": renders,
 };
 
