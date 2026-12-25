@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { clamp, during, FrameSequence, smooth } from "./frames";
+import { clamp, during, follow, FrameSequence, smooth } from "./frames";
 import geometry from "./geometry.json";
 
 const parts = ["shell", "circuit", "battery", "band"] as const;
@@ -104,7 +104,7 @@ export function Teardown({
       const next =
         shown < 0 || Math.abs(target - shown) > 0.6
           ? target
-          : shown + (target - shown) * (1 - Math.exp(-passed * 14));
+          : shown + (target - shown) * follow(passed);
       const position = Math.abs(target - next) < 0.0003 ? target : next;
       if (position !== shown || dirty) {
         shown = position;
@@ -155,7 +155,7 @@ export function Teardown({
         if (visible) {
           sequence.load();
           start();
-        }
+        } else sequence.rest();
       },
       { rootMargin: "100% 0px" },
     );

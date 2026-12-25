@@ -5,11 +5,13 @@ import { PauseIcon, PlayIcon } from "../icons";
 import {
   clamp,
   during,
+  follow,
   FrameSequence,
-  loadImage,
+  loadBitmap,
   mix,
   project,
   smooth,
+  whenIdle,
   type Matrix,
 } from "./frames";
 import geometry from "./geometry.json";
@@ -48,6 +50,21 @@ const DRAWING = [0.18, 0.82] as const;
    and how tall the ring is, as fractions. globals.css puts the same picture in
    the same place (.opening-photo), so it is there before the canvas draws. */
 const PHOTO = { width: 2880, height: 1800, ring: [0.501, 0.408], tall: 0.356 } as const;
+
+/** What is rehearsed: screens scrolled, the gesture, how far it has played, and
+    whether the hand is in view. Between them they use every effect there is. */
+const moments: [number, Gesture, number, number][] = [
+  [0.3, "tap", 0, 0],
+  [0.7, "tap", 0, 0],
+  [1.3, "tap", 0, 0],
+  [2.2, "tap", 0.24, 0],
+  [2.6, "tap", 0.34, 0],
+  [2.6, "glide", 0.3, 0],
+  [2.6, "circle", 0.3, 0.4],
+  [2.6, "circle", 0.6, 1],
+  [2.6, "hold", 0.3, 0],
+  [2.6, "hold", 0.7, 0],
+];
 
 type Item = { id: string; name: string; text: string };
 
@@ -92,7 +109,8 @@ export function Stage({
     const surface = canvas.current;
     const context = surface?.getContext("2d");
     if (!root || !surface || !context) return;
-    const c: CanvasRenderingContext2D = context;
+    /** What draw() draws on: the canvas, or a hidden one while rehearsing. */
+    let c: CanvasRenderingContext2D = context;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       control.current.playing = false;
@@ -109,9 +127,9 @@ export function Stage({
     let dirty = true;
     /** 0 is the ring up close, 1 is the hand wearing it (the circle gesture). */
     let worn = 0;
-    const art: Partial<
-      Record<"strip" | "hand" | "city" | "glasses" | "photo", HTMLImageElement>
-    > = {};
+    const art: Partial<Record<"strip" | "hand" | "glasses" | "photo", ImageBitmap>> = {};
+    /** The street, already darkened: around the lenses, and seen through them. */
+    let streets: { around: HTMLCanvasElement; through: HTMLCanvasElement } | null = null;
     const drawHud = createHud(getComputedStyle(document.body).fontFamily, hud);
     const redraw = () => {
       dirty = true;
@@ -122,19 +140,30 @@ export function Stage({
       redraw,
     );
     turn.load();
-    const pictures = {
-      strip: `/sequences/strip-${size}.webp`,
-      hand: `/sequences/hand-${size}.webp`,
-      city: "/images/night-street.webp",
-      glasses: "/images/glasses-frame.webp",
-    };
-    for (const [name, url] of Object.entries(pictures))
-      loadImage(url)
-        .then((image) => {
-          art[name as keyof typeof pictures] = image;
-          dirty = true;
-        })
+    const picked = (url: string, keep: (image: ImageBitmap) => void) =>
+      loadBitmap(url)
+        .then(keep)
+        .then(redraw)
         .catch(() => {});
+    const loaded = Promise.all([
+      picked(`/sequences/strip-${size}.webp`, (image) => (art.strip = image)),
+      picked(`/sequences/hand-${size}.webp`, (image) => (art.hand = image)),
+      picked("/images/glasses-frame.webp", (image) => (art.glasses = image)),
+      picked("/images/night-street.webp", (image) => {
+        streets = { around: darken(image, 0.62), through: darken(image, 0.08) };
+        image.close();
+      }),
+    ]);
+    function darken(image: ImageBitmap, shade: number) {
+      const copy = document.createElement("canvas");
+      copy.width = image.width;
+      copy.height = image.height;
+      const brush = copy.getContext("2d");
+      brush?.drawImage(image, 0, 0);
+      if (brush) brush.fillStyle = `rgb(5 7 9 / ${shade})`;
+      brush?.fillRect(0, 0, copy.width, copy.height);
+      return copy;
+    }
 
     // The canvas stays clear, with the page's own picture showing through it,
     // until it can draw that picture itself.
@@ -144,15 +173,16 @@ export function Stage({
     tiny.width = 64;
     tiny.height = 40;
     const picture = photo.current;
-    picture
+    const photographed = picture
       ?.decode()
-      .then(() => {
+      .then(() => createImageBitmap(picture))
+      .then((image) => {
         const brush = tiny.getContext("2d");
         if (brush) {
           brush.imageSmoothingQuality = "high";
-          brush.drawImage(picture, 0, 0, 64, 40);
+          brush.drawImage(image, 0, 0, 64, 40);
         }
-        art.photo = picture;
+        art.photo = image;
       })
       .catch(() => {})
       .finally(() => {
@@ -174,6 +204,7 @@ export function Stage({
     function backdrop(x: number, y: number, radius: number, strength: number) {
       c.fillStyle = "#050709";
       c.fillRect(0, 0, width, height);
+      if (strength <= 0) return;
       const light = c.createRadialGradient(x, y, 0, x, y, radius);
       light.addColorStop(0, `rgb(52 66 80 / ${0.62 * strength})`);
       light.addColorStop(0.5, `rgb(26 34 43 / ${0.42 * strength})`);
@@ -195,25 +226,25 @@ export function Stage({
       seconds: number,
       hudAlpha: number,
     ) {
-      const { city, glasses } = art;
+      const { glasses } = art;
       const left = x - focusX * k;
       const top = y - focusY * k;
-      const street = (zoom: number, dim: number) => {
-        if (!city) return;
+      const street = (zoom: number, picture: "around" | "through") => {
+        if (!streets) return;
         const cover = Math.max((1920 * k) / 2000, width / 2000, height / 1200) * zoom;
+        // It is out of focus, and fills the screen: "high" looks no different
+        // here and takes three quarters of the frame rate.
+        c.imageSmoothingQuality = "low";
         c.drawImage(
-          city,
+          streets[picture],
           left + 960 * k - 1000 * cover,
           top + 560 * k - 670 * cover,
           2000 * cover,
           1200 * cover,
         );
-        if (dim) {
-          c.fillStyle = `rgb(5 7 9 / ${dim})`;
-          c.fillRect(0, 0, width, height);
-        }
+        c.imageSmoothingQuality = "high";
       };
-      street(1.12, 0.62);
+      street(1.12, "around");
       for (const [outline, [eyeX, eyeY]] of [
         [lens.left, LEFT_EYE],
         [lens.right, RIGHT_EYE],
@@ -223,7 +254,7 @@ export function Stage({
         outline.forEach(([px, py]) => c.lineTo(left + px * k, top + py * k));
         c.closePath();
         c.clip();
-        street(1.2, 0.08);
+        street(1.2, "through");
         c.globalAlpha *= hudAlpha;
         c.translate(left + eyeX * k, top + eyeY * k);
         c.scale(k, k);
@@ -433,8 +464,11 @@ export function Stage({
       c.restore();
     }
 
-    function draw(q: number, seconds: number) {
-      const { index, elapsed } = control.current;
+    function draw(
+      q: number,
+      seconds: number,
+      { index, elapsed }: { index: number; elapsed: number } = control.current,
+    ) {
       const settled = during(q, ...SETTLE);
       const gesture = settled > 0 ? order[index] : "tap";
       // Before the gestures begin, the player is already in view.
@@ -505,10 +539,12 @@ export function Stage({
         if (image) {
           c.save();
           c.globalAlpha = (1 - during(push, 0.72, 1)) * during(handover, 0.25, 0.75);
+          // Rushing past, and several times its own size.
+          if (push > 0.2) c.imageSmoothingQuality = "low";
           c.drawImage(image, x - side / 2, y - side / 2, side, side);
           c.restore();
         }
-      }
+      } else turn.rest();
 
       if (settled > 0) {
         c.save();
@@ -554,11 +590,11 @@ export function Stage({
       last = now;
       const box = root!.getBoundingClientRect();
       const target = clamp(-box.top / height, 0, (box.height - height) / height);
-      // Follow the wheel with a little inertia; jumps (anchors, reload) are instant.
+      // Jumps (anchors, reload) are instant.
       const next =
         shown < 0 || reduced || Math.abs(target - shown) > 1.2
           ? target
-          : shown + (target - shown) * (1 - Math.exp(-passed * 14));
+          : shown + (target - shown) * follow(passed);
       const q = Math.abs(target - next) < 0.0004 ? target : next;
       const moved = q !== shown;
       shown = q;
@@ -594,6 +630,42 @@ export function Stage({
       }
       frame = requestAnimationFrame(tick);
     }
+    /** The graphics driver prepares an effect the first time it is drawn, and the
+        page stands still meanwhile, for up to a third of a second. So the scene
+        is drawn once out of sight while the first screen is still. */
+    function rehearse() {
+      const rehearsal = [...moments];
+      const hidden = document.createElement("canvas");
+      const brush = hidden.getContext("2d");
+      if (!brush) return;
+      hidden.width = surface!.width;
+      hidden.height = surface!.height;
+      brush.setTransform(c.getTransform());
+      brush.imageSmoothingQuality = "high";
+      const next = () => {
+        const moment = rehearsal.shift();
+        // Once the visitor scrolls, the real thing comes first.
+        if (!moment || !visible || shown > 0.05) {
+          hidden.width = 0;
+          dirty = true;
+          return;
+        }
+        const [q, gesture, t, hand] = moment;
+        const now = { c, worn };
+        c = brush;
+        worn = hand;
+        draw(q, 0, { index: order.indexOf(gesture), elapsed: t * GESTURE_SECONDS });
+        ({ c, worn } = now);
+        // Reading it back is what makes the browser really draw it.
+        createImageBitmap(hidden, 0, 0, 1, 1)
+          .then((pixel) => pixel.close())
+          .catch(() => {})
+          .finally(() => whenIdle(next));
+      };
+      whenIdle(next);
+    }
+    Promise.all([loaded, photographed, document.fonts.ready]).then(rehearse);
+
     const start = () => {
       if (frame) return;
       last = performance.now();
@@ -607,6 +679,7 @@ export function Stage({
     const watch = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (visible) start();
+      else turn.rest();
     });
     watch.observe(root);
     document.fonts.ready.then(redraw);
