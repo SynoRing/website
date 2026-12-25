@@ -202,6 +202,15 @@ export default async function Home({ params }: PageProps) {
               </details>
               <details>
                 <summary>
+                  {copy.faq.regions.question} <PlusIcon />
+                </summary>
+                <p>
+                  {copy.faq.regions.answer}{" "}
+                  <a href="#updates">{copy.faq.regions.link}</a>
+                </p>
+              </details>
+              <details>
+                <summary>
                   {copy.faq.compatibility.question} <PlusIcon />
                 </summary>
                 <p>{copy.faq.compatibility.answer}</p>

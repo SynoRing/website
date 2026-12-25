@@ -77,7 +77,7 @@ const en = {
       },
       {
         title: "Get your ring",
-        text: "Estimated for Q1 2027. Shipping is free within the US; other regions pay shipping. Taxes are confirmed by email.",
+        text: "Estimated for Q1 2027, shipping to North America and China first. Shipping is free within the US; other regions pay shipping. Taxes are confirmed by email.",
       },
     ],
   },
@@ -219,7 +219,7 @@ const zh: StoreCopy = {
       },
       {
         title: "收到戒指",
-        text: "预计 2027 年第一季度发货。美国境内包邮，其他地区需支付运费，税费通过邮件确认。",
+        text: "预计 2027 年第一季度发货，首批发往北美和中国。美国境内包邮，其他地区需支付运费，税费通过邮件确认。",
       },
     ],
   },

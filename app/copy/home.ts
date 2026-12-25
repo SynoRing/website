@@ -94,6 +94,12 @@ const en = {
       answer:
         "Syno Ring R1 is in production testing and open for pre-order. We estimate it will ship in Q1 2027, with free shipping within the US.",
     },
+    regions: {
+      question: "Where will it ship?",
+      answer:
+        "The first batch ships to North America and China only. If enough of you want it elsewhere, we can move faster on Europe and other regions.",
+      link: "Join the waitlist and show us you want it.",
+    },
     compatibility: {
       question: "Which glasses does it work with?",
       answer:
@@ -207,6 +213,12 @@ const zh: typeof en = {
       question: "什么时候发货？",
       answer:
         "Syno Ring R1 目前处于量产测试阶段，已开放预订，预计 2027 年第一季度发货，美国境内包邮。",
+    },
+    regions: {
+      question: "会发往哪些地区？",
+      answer:
+        "第一批目前只发往北美和中国。如果大家非常感兴趣，我们可以加快推进欧洲和其他地区的发货。",
+      link: "加入候补名单，让我们看到你的喜欢吧。",
     },
     compatibility: {
       question: "能搭配哪些眼镜？",
