@@ -4,7 +4,8 @@ import { ImageResponse } from "next/og";
 
 /* The build-time Open Graph images (1200 × 630). Each one is a picture from
    the site with the page's headline over its dark side. The pictures and the
-   font live in assets/og because the renderer reads neither WebP nor WOFF2. */
+   font live in assets/og because the renderer reads neither WebP nor WOFF2,
+   nor variable fonts: figtree-regular.ttf is the weight of the site's headings. */
 
 export const size = { width: 1200, height: 630 };
 
@@ -25,7 +26,7 @@ export async function sceneImage({
   const [picture, wordmark, figtree] = await Promise.all([
     url(`scene-${scene}.jpg`, "jpeg"),
     url("wordmark-light.png", "png"),
-    file("figtree-light.ttf"),
+    file("figtree-regular.ttf"),
   ]);
   return new ImageResponse(
     <div
@@ -34,7 +35,6 @@ export async function sceneImage({
         display: "flex",
         width: "100%",
         height: "100%",
-        fontWeight: 300,
         color: "#f2f4f6",
         background: "#050709",
       }}
@@ -58,7 +58,7 @@ export async function sceneImage({
         {title.map((line) => (
           <div
             key={line}
-            style={{ display: "flex", fontSize: 76, lineHeight: 1.04, letterSpacing: -2.6 }}
+            style={{ display: "flex", fontSize: 76, lineHeight: 1.04, letterSpacing: -2 }}
           >
             {line}
           </div>
@@ -68,6 +68,6 @@ export async function sceneImage({
         </div>
       </div>
     </div>,
-    { ...size, fonts: [{ name: "Figtree", data: figtree, weight: 300 }] },
+    { ...size, fonts: [{ name: "Figtree", data: figtree, weight: 400 }] },
   );
 }
