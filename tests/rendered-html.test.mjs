@@ -39,7 +39,7 @@ test("renders the complete Syno campaign page", async () => {
   assert.match(html, /name="twitter:site" content="@SynoRing"/);
   assert.match(html, /rel="apple-touch-icon" href="\/apple-icon\.png"/);
   assert.doesNotMatch(html, /og\.png/);
-  assert.match(html, /<h1 id="hero-title">The ring that controls your smart glasses\.<\/h1>/);
+  assert.match(html, /<h1 id="hero-title">The ring that turns intent into action\.<\/h1>/);
   for (const [label, value] of [["typical", "15"], ["intensive", "2"]])
     assert.match(html, new RegExp(`Battery, ${label} use</dt><dd>Up to ${value} hours`));
   assert.match(html, /WACV 2027 SEAI Workshop/);

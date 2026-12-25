@@ -6,8 +6,8 @@ const en = {
   news: "Meet us at the WACV 2027 SEAI Workshop",
   newsDate: "January 4–8, 2027",
   hero: {
-    title: "The ring that controls your smart glasses.",
-    text: "Tap, glide, hold, or draw a small circle. What you see responds.",
+    title: "The ring that turns intent into action.",
+    text: "Tap, glide, hold, or draw a small circle.\nIt starts with smart glasses, with computers and robots to follow.",
     demo: "Try it in your browser",
     note: "$99. Ships Q1 2027. No payment today.",
     alt: "Syno Ring R1 in Space Gray, lit from the side",
@@ -126,8 +126,8 @@ const zh: typeof en = {
   news: "WACV 2027 SEAI 研讨会，与我们相见",
   newsDate: "2027 年 1 月 4–8 日",
   hero: {
-    title: "一枚戒指，\n操控你的智能眼镜。",
-    text: "轻点、滑动、长按，或者画个小圈，眼前的画面随之响应。",
+    title: "一枚戒指，\n让机器懂你的意图。",
+    text: "轻点、滑动、长按，或者画个小圈。\n从智能眼镜开始，再到电脑和机器人。",
     demo: "在浏览器里试试",
     note: "$99，预计 2027 年第一季度发货，今天无需付款。",
     alt: "侧光下的深空灰 Syno Ring R1",

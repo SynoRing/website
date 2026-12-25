@@ -744,6 +744,25 @@ input:focus-visible + .finish-swatch {
 .opening-offer > .small {
   margin-top: 14px;
 }
+.phrase {
+  display: inline-block;
+}
+/* Short windows: closer lines, so the words stay clear of the ring. */
+@media (min-width: 861px) and (max-height: 820px) {
+  .opening-hero {
+    bottom: 32px;
+    gap: 10px;
+  }
+  .hero-news {
+    margin-bottom: 12px;
+  }
+  .opening-offer {
+    max-width: 56em;
+  }
+  .opening-offer > .actions {
+    margin-top: 16px;
+  }
+}
 .opening-title {
   position: absolute;
   inset: auto var(--gutter) 9svh;

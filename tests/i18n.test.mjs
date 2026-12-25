@@ -53,7 +53,7 @@ test("translates the page copy, forms, and product data", async () => {
     read("zh/store.html"),
     read("zh/demo.html"),
   ]);
-  assert.match(home, /操控你的智能眼镜。/);
+  assert.match(home, /让机器懂你的意图。/);
   assert.match(home, />加入候补名单<\/button>/);
   assert.match(home, /placeholder="邮箱地址"/);
   assert.match(home, /"inLanguage":"zh-CN"/);

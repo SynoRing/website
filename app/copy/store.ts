@@ -105,7 +105,7 @@ const en = {
     },
   },
   panel: {
-    text: "The ring that controls your smart glasses. Tap, glide, hold, or draw a circle.",
+    text: "The ring that turns intent into action, starting with smart glasses. Tap, glide, hold, or draw a circle.",
     preorderPrice: "Pre-order price: ",
     regularPrice: "Regular price: ",
     shipping: "Ships Q1 2027. Free shipping within the US.",
@@ -247,7 +247,7 @@ const zh: StoreCopy = {
     },
   },
   panel: {
-    text: "一枚操控智能眼镜的戒指。轻点、滑动、长按，或者画个圈。",
+    text: "一枚让机器懂你意图的戒指，从智能眼镜开始。轻点、滑动、长按，或者画个圈。",
     preorderPrice: "预订价：",
     regularPrice: "原价：",
     shipping: "预计 2027 年第一季度发货，美国境内包邮。",

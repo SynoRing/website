@@ -31,7 +31,7 @@ const en = {
   noteLabel: "See product note {number}",
   footer: {
     backToTop: "Syno — back to top",
-    tagline: "The ring that controls your smart glasses.",
+    tagline: "The ring that turns intent into action.",
     social: "Syno on {name}",
     groups: [
       {
@@ -145,7 +145,7 @@ const zh: SiteCopy = {
   noteLabel: "查看产品说明 {number}",
   footer: {
     backToTop: "Syno — 返回顶部",
-    tagline: "一枚戒指，操控你的智能眼镜。",
+    tagline: "一枚戒指，让机器懂你的意图。",
     social: "在 {name} 上关注 Syno",
     groups: [
       {

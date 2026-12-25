@@ -18,7 +18,7 @@ import {
   SiteHeader,
 } from "../site-components";
 import { jsonLd, organization, product, website } from "../structured-data";
-import { Br } from "../text";
+import { Br, Phrases } from "../text";
 import { WaitlistSignup } from "../waitlist-form";
 
 export default async function Home({ params }: PageProps) {
@@ -60,11 +60,13 @@ export default async function Home({ params }: PageProps) {
                 <ArrowIcon />
               </a>
               <h1 id="hero-title">
-                <Br text={copy.hero.title} />
+                <Phrases text={copy.hero.title} />
               </h1>
             </div>
             <div className="opening-offer">
-              <p>{copy.hero.text}</p>
+              <p>
+                <Phrases text={copy.hero.text} />
+              </p>
               <div className="actions">
                 <a className="button button-solid" href={path("/store")}>
                   {preorder}
